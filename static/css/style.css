@@ -20,18 +20,19 @@
     --pattern-color: rgba(22, 94, 62, 0.04);
 }
 
-/* Dark Theme (Christmas) */
+/* Dark Theme (Red, Green, Dark Grey, White - Festive) */
 html[data-theme="dark"] {
-    --primary-color: #c41e3a;
-    --secondary-color: #165e3e;
-    --accent-color: #d4af37;
-    --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    --text-primary: #f0e8e0;
-    --text-secondary: #b0a090;
-    --card-bg: #2d2d44;
-    --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
-    --pattern-color: rgba(196, 30, 58, 0.08);
+    --primary-color: #10b981;
+    --secondary-color: #ef4444;
+    --accent-color: #ffffff;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1a1a2e 100%);
+    --text-primary: #ffffff;
+    --text-secondary: #d4d4d4;
+    --card-bg: #2d3748;
+    --light-bg: #3a4556;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.6);
+    --pattern-color: rgba(16, 185, 129, 0.08);
 }
 
 @font-face {
@@ -170,18 +171,18 @@ body::before {
 }
 
 html[data-theme="dark"] .name-input {
-    background: #3a3a52;
-    border-color: #555;
-    color: var(--text-primary);
+    background: var(--card-bg);
+    border-color: #555555;
+    color: #ffffff;
 }
 
 .name-input:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(22, 94, 62, 0.1);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
 }
 
 html[data-theme="dark"] .name-input:focus {
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
 }
 
 .helper-text {
@@ -219,11 +220,13 @@ html[data-theme="dark"] .name-input:focus {
 }
 
 html[data-theme="dark"] .btn-primary {
-    background: #165e3e;
+    background: var(--primary-color);
+    color: #ffffff;
 }
 
 html[data-theme="dark"] .btn-primary:hover {
-    background: #0d4620;
+    background: #059669;
+    color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -242,8 +245,8 @@ html[data-theme="dark"] .btn-primary:hover {
 }
 
 html[data-theme="dark"] .btn-secondary {
-    background: #3a3a52;
-    color: var(--text-primary);
+    background: var(--light-bg);
+    color: #ffffff;
 }
     color: #374151;
 }
@@ -258,11 +261,13 @@ html[data-theme="dark"] .btn-secondary {
 }
 
 html[data-theme="dark"] .btn-success {
-    background: #165e3e;
+    background: var(--primary-color);
+    color: #ffffff;
 }
 
 html[data-theme="dark"] .btn-success:hover {
-    background: #0d4620;
+    background: #059669;
+    color: #ffffff;
 }
 
 .btn-success:hover {
@@ -293,6 +298,11 @@ html[data-theme="dark"] .btn-success:hover {
     width: 100%;
     margin: 0 auto;
     text-align: left;
+}
+
+html[data-theme="dark"] .progress-card {
+    background: var(--card-bg);
+    color: var(--text-primary);
 }
 
 .progress-card h2 {
@@ -350,6 +360,10 @@ html[data-theme="dark"] .btn-success:hover {
     color: white;
 }
 
+html[data-theme="dark"] .total-count {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+}
+
 .count-number {
     font-size: 3rem;
     font-weight: 700;
@@ -387,6 +401,10 @@ html[data-theme="dark"] .btn-success:hover {
     border-left: 4px solid #667eea;
 }
 
+html[data-theme="dark"] .progress-item {
+    border-left-color: var(--primary-color);
+}
+
 .progress-label {
     font-size: 0.95rem;
     font-weight: 500;
@@ -397,6 +415,10 @@ html[data-theme="dark"] .btn-success:hover {
     font-size: 1.2rem;
     font-weight: 700;
     color: #667eea;
+}
+
+html[data-theme="dark"] .progress-count {
+    color: var(--primary-color);
 }
 
 .loading-actions {
@@ -433,6 +455,12 @@ html[data-theme="dark"] .btn-success:hover {
     box-shadow: var(--shadow);
     max-width: 600px;
     width: 100%;
+}
+
+html[data-theme="dark"] .swipe-container {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
 }
 
 .swipe-header {
@@ -480,6 +508,12 @@ html[data-theme="dark"] .btn-success:hover {
     cursor: grab;
     box-shadow: 0 10px 30px rgba(30, 58, 138, 0.2);
     transition: var(--transition);
+}
+
+html[data-theme="dark"] .card {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+}
     touch-action: none;
     user-select: none;
 }
@@ -603,7 +637,7 @@ html[data-theme="dark"] .btn-success:hover {
 }
 
 html[data-theme="dark"] .anagrams-list {
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.2);
 }
 
 .anagram-item {
@@ -614,14 +648,19 @@ html[data-theme="dark"] .anagrams-list {
     background: white;
     padding: 6px 12px;
     border-radius: 8px;
+}
+
+html[data-theme="dark"] .anagram-item {
+    background: var(--light-bg);
     border-left: 5px solid var(--primary-color);
     transition: var(--transition);
     min-height: 36px;
 }
 
 html[data-theme="dark"] .anagram-item {
-    background: #3a3a52;
-    color: var(--text-primary);
+    background: #3a3a3a;
+    color: #ffffff;
+    border-left-color: #22c55e;
 }
 
 .anagram-item:hover {
@@ -629,7 +668,8 @@ html[data-theme="dark"] .anagram-item {
 }
 
 html[data-theme="dark"] .anagram-item:hover {
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+    background: #454545;
 }
 
 .anagram-item.kept {
@@ -638,8 +678,8 @@ html[data-theme="dark"] .anagram-item:hover {
 }
 
 html[data-theme="dark"] .anagram-item.kept {
-    background: rgba(196, 30, 58, 0.2);
-    border-left-color: var(--secondary-color);
+    background: rgba(34, 197, 94, 0.15);
+    border-left-color: #22c55e;
 }
 
 .anagram-item.deleted {
@@ -773,8 +813,9 @@ html[data-theme="dark"] .anagram-item.kept {
 }
 
 html[data-theme="dark"] .voting-item {
-    background: #3a3a52;
-    border-color: #555;
+    background: var(--light-bg);
+    border-color: #555555;
+    color: #ffffff;
 }
 
 .voting-item:hover {
@@ -783,7 +824,8 @@ html[data-theme="dark"] .voting-item {
 }
 
 html[data-theme="dark"] .voting-item:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: #454545;
+    border-color: #22c55e;
 }
 
 .voting-item.selected {
@@ -792,7 +834,8 @@ html[data-theme="dark"] .voting-item:hover {
 }
 
 html[data-theme="dark"] .voting-item.selected {
-    background: rgba(196, 30, 58, 0.2);
+    background: rgba(34, 197, 94, 0.15);
+    border-color: #22c55e;
 }
 
 .voting-item-text {
@@ -824,7 +867,7 @@ html[data-theme="dark"] .voting-item.selected {
 }
 
 html[data-theme="dark"] .voting-item-checkbox {
-    border-color: #555;
+    border-color: #666666;
 }
 
 .voting-item.selected .voting-item-checkbox {
@@ -909,43 +952,43 @@ html[data-theme="dark"] .voting-item-checkbox {
 }
 
 html[data-theme="dark"] .ranked-result-item {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card-bg);
+    color: #ffffff;
 }
 
-.ranked-result-item:nth-child(1) .ranking-number {
+/* Dark theme: #1 badge should be festive green, #2+ should be red */
+html[data-theme="dark"] .ranked-result-item:nth-child(1) .ranking-number {
     background: var(--primary-color);
-    color: white;
+    color: #ffffff;
     font-size: 1.1rem;
 }
 
-.ranked-result-item:nth-child(2) .ranking-number {
+html[data-theme="dark"] .ranked-result-item:nth-child(2) .ranking-number {
     background: var(--secondary-color);
-    color: var(--text-primary);
+    color: white;
+    opacity: 1;
+}
+
+html[data-theme="dark"] .ranked-result-item:nth-child(3) .ranking-number {
+    background: var(--secondary-color);
+    color: white;
     opacity: 0.8;
 }
 
-.ranked-result-item:nth-child(3) .ranking-number {
+html[data-theme="dark"] .ranked-result-item:nth-child(n+4) .ranking-number {
     background: var(--secondary-color);
-    color: var(--text-primary);
-    opacity: 0.6;
-}
-
-.ranked-result-item:nth-child(n+4) .ranking-number {
-    background: var(--secondary-color);
-    color: var(--text-primary);
-    opacity: 0.4;
-}
-
-/* Dark theme: #1 badge should always be green */
-html[data-theme="dark"] .ranked-result-item:nth-child(1) .ranking-number {
-    background: #165e3e;
     color: white;
-    font-size: 1.1rem;
+    opacity: 0.6;
 }
 
 /* Dark theme: Left border should be green for #1 */
 html[data-theme="dark"] .ranked-result-item:nth-child(1) {
-    border-left-color: #165e3e;
+    border-left-color: var(--primary-color);
+}
+
+/* Dark theme: Left border should be red for other rankings */
+html[data-theme="dark"] .ranked-result-item:nth-child(n+2) {
+    border-left-color: var(--secondary-color);
 }
 
 /* Result Container */

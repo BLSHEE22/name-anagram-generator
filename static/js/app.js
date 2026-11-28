@@ -15,6 +15,9 @@ class AnagramApp {
     }
 
     initializeElements() {
+        // Theme toggle
+        this.themeToggle = document.getElementById('themeToggle');
+
         // Input screen
         this.nameInput = document.getElementById('nameInput');
         this.submitBtn = document.getElementById('submitBtn');
@@ -52,6 +55,8 @@ class AnagramApp {
 
         // Toast
         this.toast = document.getElementById('toast');
+
+        this.initializeTheme();
     }
 
     attachEventListeners() {
@@ -61,6 +66,7 @@ class AnagramApp {
         });
 
         this.stopSearchBtn.addEventListener('click', () => this.stopSearch());
+        this.themeToggle.addEventListener('click', () => this.toggleTheme());
 
         this.finishSelectingBtn.addEventListener('click', () => this.proceedToRanking());
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
@@ -599,6 +605,31 @@ class AnagramApp {
         this.nameInput.value = '';
         this.inputError.style.display = 'none';
         this.showScreen(this.inputScreen);
+    }
+
+    initializeTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        this.setTheme(savedTheme);
+    }
+
+    setTheme(theme) {
+        const html = document.documentElement;
+        if (theme === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+            this.themeToggle.textContent = '☀️';
+            localStorage.setItem('theme', 'dark');
+        } else {
+            html.removeAttribute('data-theme');
+            this.themeToggle.textContent = '🎄';
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    toggleTheme() {
+        const html = document.documentElement;
+        const currentTheme = html.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        this.setTheme(newTheme);
     }
 
     showError(message) {
