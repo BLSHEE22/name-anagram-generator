@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Anagram Generator - Preview</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <style>
+        .preview-notice {
+            background: #fef08a;
+            border: 2px solid #eab308;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #713f12;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">✨ Name Anagram Generator</h1>
+                <p class="subtitle">Find the perfect anagram for your name</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Screen Preview -->
+            <section class="screen active">
+                <div class="input-card">
+                    <div class="preview-notice">
+                        📋 UI Preview - Run Flask server for full functionality
+                    </div>
+                    <h2>What's your name?</h2>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="nameInput" 
+                            placeholder="Enter your name..." 
+                            class="name-input"
+                            value="Example: John Smith"
+                        >
+                        <button class="btn btn-primary" onclick="alert('Start the Flask server: python app.py')">Generate Anagrams</button>
+                    </div>
+                    <p class="helper-text">Enter a name with at least 4 letters</p>
+                    
+                    <div style="margin-top: 40px; padding-top: 40px; border-top: 2px solid #e5e7eb; text-align: left;">
+                        <h3 style="color: #1f2937; margin-bottom: 15px;">✨ Features:</h3>
+                        <ul style="color: #6b7280; line-height: 1.8; list-style-position: inside;">
+                            <li>✅ Beautiful swipe card interface</li>
+                            <li>✅ Shuffling letters animation</li>
+                            <li>✅ Touch & mouse support</li>
+                            <li>✅ Ranked voting system</li>
+                            <li>✅ ML-powered ranking</li>
+                            <li>✅ Fully responsive design</li>
+                        </ul>
+                        
+                        <h3 style="color: #1f2937; margin-top: 25px; margin-bottom: 15px;">🚀 Quick Start:</h3>
+                        <code style="background: #f3f4f6; padding: 15px; border-radius: 8px; display: block; color: #374151; font-family: monospace;">
+                            # Activate virtual environment<br>
+                            source venv/bin/activate<br>
+                            <br>
+                            # Run the Flask server<br>
+                            python app.py<br>
+                            <br>
+                            # Open in browser<br>
+                            http://localhost:5000
+                        </code>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

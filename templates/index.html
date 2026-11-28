@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Anagram Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">Name Anagram Generator</h1>
+                <p class="subtitle">Find the perfect anagram for your name</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Screen -->
+            <section id="inputScreen" class="screen active">
+                <div class="input-card">
+                    <h2>What's your name?</h2>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="nameInput" 
+                            placeholder="Enter your name..." 
+                            class="name-input"
+                            autocomplete="off"
+                        >
+                        <button id="submitBtn" class="btn btn-primary">Generate Anagrams</button>
+                    </div>
+                    <p class="helper-text">Enter a name with at least 4 letters</p>
+                    <div id="inputError" class="error-message" style="display: none;"></div>
+                </div>
+            </section>
+
+            <!-- Loading Screen -->
+            <section id="loadingScreen" class="screen">
+                <div class="loading-container">
+                    <div class="spinner"></div>
+                    <p>Finding amazing anagrams...</p>
+                </div>
+            </section>
+
+            <!-- Swipe Screen -->
+            <section id="swipeScreen" class="screen">
+                <div class="swipe-container">
+                    <div class="swipe-header">
+                        <h2 id="swipeTitle">Pick Your Favorites</h2>
+                        <p class="swipe-counter">
+                            <span id="currentIndex">0</span> / <span id="totalAnagrams">0</span>
+                        </p>
+                    </div>
+
+                    <div class="card-container">
+                        <div id="cardStack" class="card-stack">
+                            <!-- Cards will be inserted here by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="swipe-actions">
+                        <button id="rejectBtn" class="btn btn-secondary" title="Swipe Left / Click to Reject">
+                            👎 Reject
+                        </button>
+                        <button id="acceptBtn" class="btn btn-success" title="Swipe Right / Click to Accept">
+                            👍 Accept
+                        </button>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Voting Screen -->
+            <section id="votingScreen" class="screen">
+                <div class="voting-container">
+                    <h2>Vote for Your Favorite</h2>
+                    <p class="voting-subtitle">Pick your top anagram!</p>
+                    
+                    <div id="votingList" class="voting-list">
+                        <!-- Items will be inserted here by JavaScript -->
+                    </div>
+
+                    <div class="voting-actions">
+                        <button id="backVotingBtn" class="btn btn-secondary">← Back</button>
+                        <button id="confirmWinnerBtn" class="btn btn-success" disabled>Confirm Winner</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Result Screen -->
+            <section id="resultScreen" class="screen">
+                <div class="result-container">
+                    <div class="result-card">
+                        <h2>🎉 Your Winner</h2>
+                        <p class="original-name" id="originalName"></p>
+                        <div class="winning-anagram-container">
+                            <div id="winnerAnagram" class="winning-anagram"></div>
+                        </div>
+                        <p class="winner-score" id="winnerScore"></p>
+                        <button id="restartBtn" class="btn btn-primary">Generate Another</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
