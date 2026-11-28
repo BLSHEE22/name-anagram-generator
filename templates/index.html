@@ -86,6 +86,12 @@
                         <!-- Anagrams will be inserted here as they're found -->
                     </div>
 
+                    <div class="pagination-controls" id="paginationControls" style="display: none;">
+                        <button id="prevPageBtn" class="btn btn-secondary">←</button>
+                        <span class="page-info" id="pageInfo">Page 1</span>
+                        <button id="nextPageBtn" class="btn btn-secondary">→</button>
+                    </div>
+
                     <div class="list-actions">
                         <button id="finishSelectingBtn" class="btn btn-success" disabled>
                             Continue to Voting
@@ -115,12 +121,12 @@
             <section id="resultScreen" class="screen">
                 <div class="result-container">
                     <div class="result-card">
-                        <h2>Your Ranked Anagrams</h2>
+                        <h2 id="resultTitle">Your Ranked Anagrams</h2>
                         <p class="original-name" id="originalName"></p>
                         <div id="rankedResultList" class="ranked-result-list">
                             <!-- Ranked anagrams will be inserted here -->
                         </div>
-                        <button id="restartBtn" class="btn btn-primary">Generate Another</button>
+                        <button id="restartBtn" class="btn btn-primary">Try a New Name</button>
                     </div>
                 </div>
             </section>

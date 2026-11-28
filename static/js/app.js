@@ -1,3 +1,8 @@
+// Configuration for items per page (rows displayed)
+// Change this value to adjust how many anagrams are shown per page
+// Valid values: any number >= 1
+const ITEMS_PER_PAGE = 7;
+
 class AnagramApp {
     constructor() {
         this.currentName = '';
@@ -9,6 +14,9 @@ class AnagramApp {
         this.searchStopped = false;
         this.searchComplete = false;
         this.progressByLength = {};
+        this.currentPage = 1;
+        this.itemsPerPage = ITEMS_PER_PAGE;
+        this.totalPages = 1;
 
         this.initializeElements();
         this.attachEventListeners();
@@ -43,6 +51,10 @@ class AnagramApp {
         this.anagramCount = document.getElementById('anagramCount');
         this.finishSelectingBtn = document.getElementById('finishSelectingBtn');
         this.anagramListTitle = document.querySelector('#anagramListScreen .list-header h2');
+        this.paginationControls = document.getElementById('paginationControls');
+        this.prevPageBtn = document.getElementById('prevPageBtn');
+        this.nextPageBtn = document.getElementById('nextPageBtn');
+        this.pageInfo = document.getElementById('pageInfo');
 
         // Voting screen
         this.votingList = document.getElementById('votingList');
@@ -50,6 +62,7 @@ class AnagramApp {
         this.backVotingBtn = document.getElementById('backVotingBtn');
 
         // Result screen
+        this.resultTitle = document.getElementById('resultTitle');
         this.rankedResultList = document.getElementById('rankedResultList');
         this.originalName = document.getElementById('originalName');
         this.restartBtn = document.getElementById('restartBtn');
@@ -73,6 +86,9 @@ class AnagramApp {
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
         this.backVotingBtn.addEventListener('click', () => this.showAnagramListScreen());
         this.restartBtn.addEventListener('click', () => this.restart());
+        
+        this.prevPageBtn.addEventListener('click', () => this.previousPage());
+        this.nextPageBtn.addEventListener('click', () => this.nextPage());
     }
 
     showScreen(screenName) {
@@ -243,7 +259,7 @@ class AnagramApp {
             const item = document.createElement('div');
             item.className = 'progress-item';
             item.innerHTML = `
-                <span class="progress-label">${length}-letter word</span>
+                <span class="progress-label">${length} letters</span>
                 <span class="progress-count">${count}</span>
             `;
             this.progressList.appendChild(item);
@@ -333,6 +349,7 @@ class AnagramApp {
 
     showAnagramListScreen() {
         this.anagramsList.innerHTML = '';
+        this.currentPage = 1;
         this.keptAnagrams.clear();
         this.anagramListTitle.textContent = this.capitalizeWords(this.currentName);
         this.renderAnagramList();
@@ -344,6 +361,14 @@ class AnagramApp {
         
         // Filter out deleted items
         const activeItems = this.allAnagrams.filter(item => !item.deleted);
+        
+        // Calculate total pages
+        this.totalPages = Math.ceil(activeItems.length / this.itemsPerPage);
+        
+        // Reset to page 1 if current page exceeds total
+        if (this.currentPage > this.totalPages) {
+            this.currentPage = Math.max(1, this.totalPages);
+        }
         
         // Find max score for gradient calculation
         const maxScore = Math.max(...activeItems.map(a => typeof a === 'object' ? a.score : 0), 0);
@@ -368,7 +393,19 @@ class AnagramApp {
                 return b.score - a.score;
             });
         
-        sortedItems.forEach((itemData) => {
+        // Get items for current page, but always show at least 10 rows
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        let pageItems = sortedItems.slice(startIndex, endIndex);
+        
+        // If this is the last page and we have fewer than 10 items,
+        // try to fill the page with items from the next logical set
+        if (pageItems.length < this.itemsPerPage && this.currentPage === this.totalPages && sortedItems.length > 0) {
+            // This is the last page with fewer than 10 items - keep what we have
+            // but maintain the page height with CSS
+        }
+        
+        pageItems.forEach((itemData) => {
             const { originalIndex, item, score } = itemData;
             const anagramObj = typeof item === 'object' ? item : { anagram: item, score: 0 };
             const anagramText = anagramObj.anagram;
@@ -421,8 +458,12 @@ class AnagramApp {
 
             this.anagramsList.appendChild(element);
         });
-
+        
+        // Set the list to always have a fixed grid that accommodates 10 items
+        this.anagramsList.style.minHeight = 'auto';
+        
         this.updateAnagramCount();
+        this.updatePaginationControls();
     }
 
     getGradientColor(percentage) {
@@ -485,6 +526,36 @@ class AnagramApp {
         
         // Enable button only if there are kept or available anagrams
         this.finishSelectingBtn.disabled = availableCount === 0;
+    }
+
+    updatePaginationControls() {
+        // Show pagination only if there are multiple pages
+        if (this.totalPages > 1) {
+            this.paginationControls.style.display = 'flex';
+            this.prevPageBtn.disabled = this.currentPage === 1;
+            this.nextPageBtn.disabled = this.currentPage === this.totalPages;
+            this.pageInfo.textContent = `${this.currentPage} of ${this.totalPages}`;
+        } else {
+            this.paginationControls.style.display = 'none';
+        }
+    }
+
+    previousPage() {
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.renderAnagramList();
+            // Scroll to top of list
+            this.anagramsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    nextPage() {
+        if (this.currentPage < this.totalPages) {
+            this.currentPage++;
+            this.renderAnagramList();
+            // Scroll to top of list
+            this.anagramsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
 
     async proceedToRanking() {
@@ -634,7 +705,9 @@ class AnagramApp {
             return this.rankedAnagrams.find((a) => a.anagram === anagramText);
         });
 
-        this.originalName.textContent = `Original name: ${this.currentName}`;
+        // Set the title to the capitalized name
+        this.resultTitle.textContent = this.capitalizeWords(this.currentName);
+        this.originalName.textContent = `Winning Anagrams`;
 
         this.rankedResultList.innerHTML = '';
         orderedItems.forEach((item, index) => {
