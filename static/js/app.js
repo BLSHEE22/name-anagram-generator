@@ -33,7 +33,6 @@ class AnagramApp {
         this.totalCount = document.getElementById('totalCount');
         this.progressList = document.getElementById('progressList');
         this.stopSearchBtn = document.getElementById('stopSearchBtn');
-        this.proceedAnywayBtn = document.getElementById('proceedAnywayBtn');
 
         // Anagram list screen
         this.anagramsList = document.getElementById('anagramsList');
@@ -62,7 +61,6 @@ class AnagramApp {
         });
 
         this.stopSearchBtn.addEventListener('click', () => this.stopSearch());
-        this.proceedAnywayBtn.addEventListener('click', () => this.proceedWithAnagrams());
 
         this.finishSelectingBtn.addEventListener('click', () => this.proceedToRanking());
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
@@ -175,24 +173,21 @@ class AnagramApp {
                                 }
                                 this.renderAnagramList();
                             } else if (message.type === 'complete') {
-                                // Streaming complete - show completion indicator
+                                // Streaming complete - auto-advance to anagram list
                                 this.searchComplete = true;
                                 this.statusIndicator.classList.remove('active');
                                 this.statusIndicator.classList.add('complete');
                                 this.statusText.textContent = 'Search complete!';
-                                this.proceedAnywayBtn.style.display = 'block';
                                 this.stopSearchBtn.style.display = 'none';
-                                
-                                // Auto-transition after 2 seconds
-                                setTimeout(() => {
-                                    if (!this.searchStopped) {
-                                        this.proceedWithAnagrams();
-                                    }
-                                }, 2000);
                                 
                                 if (!hasAnagrams) {
                                     this.showError('No anagrams found. Try a longer name!');
                                     this.showScreen(this.inputScreen);
+                                } else {
+                                    // Auto-advance to anagram list screen
+                                    setTimeout(() => {
+                                        this.proceedWithAnagrams();
+                                    }, 500);
                                 }
                             }
                         } catch (e) {
@@ -236,9 +231,15 @@ class AnagramApp {
         this.searchStopped = true;
         this.statusIndicator.classList.remove('active');
         this.statusIndicator.classList.add('complete');
-        this.statusText.textContent = 'Search stopped.';
+        this.statusText.textContent = 'Search stopped. Proceeding...';
         this.stopSearchBtn.style.display = 'none';
-        this.proceedAnywayBtn.style.display = 'block';
+        
+        // Auto-advance to anagrams screen if any were found
+        if (this.allAnagrams.length > 0) {
+            setTimeout(() => {
+                this.proceedWithAnagrams();
+            }, 500);
+        }
     }
 
     proceedWithAnagrams() {
