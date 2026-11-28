@@ -732,7 +732,7 @@ html[data-theme="dark"] .anagram-item.kept {
 /* Voting Container */
 .voting-container {
     background: var(--card-bg);
-    padding: 40px;
+    padding: 30px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     max-width: 600px;
@@ -742,29 +742,29 @@ html[data-theme="dark"] .anagram-item.kept {
 
 .voting-container h2 {
     color: var(--text-primary);
-    font-size: 1.8rem;
-    margin-bottom: 10px;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
     text-align: center;
 }
 
 .voting-subtitle {
     color: var(--text-secondary);
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .voting-list {
-    margin-bottom: 30px;
-    max-height: 400px;
-    overflow-y: auto;
+    margin-bottom: 20px;
+    max-height: none;
+    overflow-y: visible;
 }
 
 .voting-item {
-    padding: 20px;
+    padding: 10px 16px;
     background: white;
     border: 2px solid #d1d5db;
     border-radius: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     cursor: pointer;
     transition: var(--transition);
     display: flex;
@@ -800,26 +800,26 @@ html[data-theme="dark"] .voting-item.selected {
 }
 
 .voting-item-name {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 5px;
+    margin-bottom: 2px;
 }
 
 .voting-item-score {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: var(--text-secondary);
 }
 
 .voting-item-checkbox {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     border: 2px solid #d1d5db;
     border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-left: 15px;
+    margin-left: 10px;
     transition: var(--transition);
 }
 
@@ -879,31 +879,31 @@ html[data-theme="dark"] .voting-item-checkbox {
 
 .ranking-number {
     display: inline-block;
-    min-width: 30px;
-    padding: 5px 10px;
+    min-width: 28px;
+    padding: 3px 8px;
     background: var(--secondary-color);
     color: white;
     border-radius: 6px;
     font-weight: 600;
-    margin-right: 15px;
+    margin-right: 10px;
     transition: var(--transition);
 }
 
 .ranked-result-list {
     text-align: left;
-    margin: 30px 0;
-    max-height: 400px;
-    overflow-y: auto;
+    margin: 20px 0;
+    max-height: none;
+    overflow-y: visible;
 }
 
 .ranked-result-item {
     display: flex;
     align-items: center;
-    padding: 15px;
+    padding: 8px 12px;
     background: rgba(0, 0, 0, 0.05);
     border-left: 4px solid var(--secondary-color);
     border-radius: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     animation: slideIn 0.3s ease-out;
     transition: var(--transition);
 }
@@ -955,7 +955,7 @@ html[data-theme="dark"] .ranked-result-item:nth-child(1) {
 
 .result-card {
     background: var(--card-bg);
-    padding: 50px 40px;
+    padding: 40px 30px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     max-width: 600px;
@@ -965,21 +965,21 @@ html[data-theme="dark"] .ranked-result-item:nth-child(1) {
 }
 
 .result-card h2 {
-    font-size: 2rem;
-    margin-bottom: 10px;
+    font-size: 1.75rem;
+    margin-bottom: 8px;
     color: var(--text-primary);
 }
 
 .original-name {
     color: var(--text-secondary);
-    font-size: 1rem;
-    margin-bottom: 30px;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
     font-style: italic;
 }
 
 .winning-anagram-container {
-    margin: 40px 0;
-    padding: 40px;
+    margin: 25px 0;
+    padding: 30px;
     background: var(--primary-color);
     border-radius: 15px;
     color: white;
