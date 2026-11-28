@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, Response
 from flask_cors import CORS
 from collections import Counter
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
@@ -15,6 +15,7 @@ import sys
 import time
 from config import *
 import logging
+import json
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
@@ -147,11 +148,171 @@ def generate_anagrams():
                 {"error": "No anagrams found. Try a longer name!", "anagrams": []}
             )
 
-        return jsonify({"anagrams": anagrams, "name": name})
+        # Score the anagrams immediately
+        scored_anagrams = finalize_scores(
+            name,
+            anagrams,
+            model,
+            tokenizer,
+        )
+        
+        # Return anagrams with scores
+        anagrams_with_scores = [{"anagram": a[0], "score": round(a[1], 2)} for a in scored_anagrams]
+
+        return jsonify({"anagrams": anagrams_with_scores, "name": name})
 
     except Exception as e:
         logger.error(f"Error: {e}")
         return jsonify({"error": str(e), "anagrams": []}), 500
+
+
+def process_anagrams_streaming(name, max_anagrams=100):
+    """Generate anagrams as they are found, yielding them incrementally. Stop at max_anagrams."""
+    all_anagrams = []
+    top_anagrams_dict = {}
+    anagram_count = 0
+
+    # Get valid word dictionary
+    valid_word_dict = filter_valid_words(
+        name, words, Counter(normalize(name)), len(name)
+    )
+    search_strategy = [(key, len(value)) for key, value in valid_word_dict.items()]
+
+    # Search for anagrams
+    for search_pair in search_strategy[: min(len(search_strategy), 10)]:
+        first_word_length = search_pair[0]
+
+        # Stop if we have enough non-empty groups
+        if len({key: value for key, value in top_anagrams_dict.items() if value}.keys()) >= MIN_NON_EMPTY_GROUPS:
+            break
+
+        # Stop if we've reached max anagrams
+        if anagram_count >= max_anagrams:
+            break
+
+        # Generate anagrams
+        try:
+            top_anagrams = generate_top_anagrams(
+                name,
+                model,
+                tokenizer,
+                time_limit=SEARCH_TIME_LIMIT,
+                top_n=10,
+                beam=BEAM_SIZE,
+                limit=200,
+                baseline_words=5,
+                first_word_length=first_word_length,
+            )
+        except Exception as e:
+            logger.error(f"Error generating anagrams: {e}")
+            top_anagrams = []
+
+        # Filter and format anagrams
+        unique_phrases_this_round = set([frozenset(a.split()) for a in top_anagrams])
+        top_anagrams = [
+            a.title()
+            for a in top_anagrams
+            if frozenset(a.split()) not in all_anagrams
+        ]
+
+        if all("[" not in a for a in top_anagrams) and top_anagrams:
+            top_anagrams_condensed = [
+                frozenset(
+                    w.upper() if w in ALL_CAPS_WORDS else w.title() for w in c
+                )
+                for c in {
+                    frozenset(b.split())
+                    for b in (a.lower() for a in top_anagrams)
+                }
+            ]
+            top_anagrams_condensed = [" ".join(p) for p in top_anagrams_condensed]
+
+            top_anagrams_formatted = []
+            for a in top_anagrams_condensed:
+                if validate(name, a):
+                    all_anagrams.append(frozenset([b.lower() for b in a.split()]))
+                    top_anagrams_formatted.append(a)
+                    # Yield anagrams as they are found
+                    yield a
+                    anagram_count += 1
+                    # Stop if we've reached max anagrams
+                    if anagram_count >= max_anagrams:
+                        return
+
+            top_anagrams_dict[first_word_length] = top_anagrams_formatted
+        else:
+            top_anagrams_dict[first_word_length] = []
+
+
+@app.route("/api/generate-anagrams-stream", methods=["POST"])
+def generate_anagrams_stream():
+    """Stream anagrams as they are generated with progress by word length"""
+    try:
+        data = request.json
+        name = data.get("name", "").strip()
+
+        if not name or len(normalize(name)) < 4:
+            return (
+                jsonify(
+                    {
+                        "error": "Please enter a name with at least 4 letters",
+                        "anagrams": [],
+                    }
+                ),
+                400,
+            )
+
+        logger.info(f"Streaming anagrams for: {name}")
+
+        def generate():
+            # First, yield an initial message
+            yield f"data: {json.dumps({'type': 'start', 'name': name})}\n\n"
+            
+            # Collect anagrams as they are streamed, grouped by word length
+            anagrams_list = []
+            progress_by_length = {}  # Track count by longest word length
+            
+            for anagram in process_anagrams_streaming(name):
+                anagrams_list.append(anagram)
+                
+                # Calculate longest word length in this anagram
+                longest_word = max(len(word) for word in anagram.split())
+                if longest_word not in progress_by_length:
+                    progress_by_length[longest_word] = 0
+                progress_by_length[longest_word] += 1
+                
+                # Yield each anagram as found with progress
+                yield f"data: {json.dumps({'type': 'anagram', 'anagram': anagram, 'longest_word': longest_word})}\n\n"
+                
+                # Yield progress update with category breakdown
+                yield f"data: {json.dumps({'type': 'progress', 'total': len(anagrams_list), 'by_length': progress_by_length})}\n\n"
+            
+            # Score all collected anagrams
+            if anagrams_list:
+                try:
+                    scored_anagrams = finalize_scores(
+                        name,
+                        anagrams_list,
+                        model,
+                        tokenizer,
+                    )
+                    # Yield completed scores
+                    for scored in scored_anagrams:
+                        yield f"data: {json.dumps({'type': 'scored', 'anagram': scored[0], 'score': round(scored[1], 2)})}\n\n"
+                except Exception as e:
+                    logger.error(f"Error scoring anagrams: {e}")
+            
+            # Send completion message
+            yield f"data: {json.dumps({'type': 'complete', 'total': len(anagrams_list)})}\n\n"
+
+        return Response(generate(), mimetype="text/event-stream", headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        })
+
+    except Exception as e:
+        logger.error(f"Error: {e}")
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/rank-anagrams", methods=["POST"])
@@ -160,16 +321,22 @@ def rank_anagrams():
     try:
         data = request.json
         name = data.get("name", "").strip()
-        anagrams = data.get("anagrams", [])
+        anagrams_data = data.get("anagrams", [])
 
-        if not anagrams:
+        if not anagrams_data:
             return jsonify({"error": "No anagrams to rank", "ranked": []})
 
-        logger.info(f"Ranking {len(anagrams)} anagrams for: {name}")
+        logger.info(f"Ranking {len(anagrams_data)} anagrams for: {name}")
 
-        # Score anagrams
+        # Extract anagram texts (they might be objects or strings)
+        anagrams = [a["anagram"] if isinstance(a, dict) else a for a in anagrams_data]
+
+        # Score the anagrams
         scored_anagrams = finalize_scores(
-            name, anagrams, model, tokenizer, batch_size=max(len(anagrams), 5), beautify=True
+            name,
+            anagrams,
+            model,
+            tokenizer,
         )
         
         # Sort by score

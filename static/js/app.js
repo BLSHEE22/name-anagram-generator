@@ -6,6 +6,9 @@ class AnagramApp {
         this.rankedAnagrams = [];
         this.keptAnagrams = new Set();
         this.draggedItem = null;
+        this.searchStopped = false;
+        this.searchComplete = false;
+        this.progressByLength = {};
 
         this.initializeElements();
         this.attachEventListeners();
@@ -23,6 +26,14 @@ class AnagramApp {
         this.anagramListScreen = document.getElementById('anagramListScreen');
         this.votingScreen = document.getElementById('votingScreen');
         this.resultScreen = document.getElementById('resultScreen');
+
+        // Loading/Progress screen elements
+        this.statusIndicator = document.getElementById('statusIndicator');
+        this.statusText = document.getElementById('statusText');
+        this.totalCount = document.getElementById('totalCount');
+        this.progressList = document.getElementById('progressList');
+        this.stopSearchBtn = document.getElementById('stopSearchBtn');
+        this.proceedAnywayBtn = document.getElementById('proceedAnywayBtn');
 
         // Anagram list screen
         this.anagramsList = document.getElementById('anagramsList');
@@ -49,6 +60,9 @@ class AnagramApp {
             if (e.key === 'Enter') this.handleInputSubmit();
         });
 
+        this.stopSearchBtn.addEventListener('click', () => this.stopSearch());
+        this.proceedAnywayBtn.addEventListener('click', () => this.proceedWithAnagrams());
+
         this.finishSelectingBtn.addEventListener('click', () => this.proceedToRanking());
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
         this.backVotingBtn.addEventListener('click', () => this.showAnagramListScreen());
@@ -72,39 +86,162 @@ class AnagramApp {
 
         this.currentName = name;
         this.selectedAnagrams = [];
+        this.allAnagrams = [];
         this.keptAnagrams.clear();
         this.inputError.style.display = 'none';
 
         this.showScreen(this.loadingScreen);
 
         try {
-            const response = await fetch('/api/generate-anagrams', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                this.showError(data.error || 'Error generating anagrams');
-                this.showScreen(this.inputScreen);
-                return;
-            }
-
-            if (data.anagrams.length === 0) {
-                this.showError('No anagrams found. Try a longer name!');
-                this.showScreen(this.inputScreen);
-                return;
-            }
-
-            this.allAnagrams = data.anagrams;
-            this.showAnagramListScreen();
+            await this.streamAnagrams(name);
         } catch (error) {
             console.error('Error:', error);
             this.showError('An error occurred. Please try again.');
             this.showScreen(this.inputScreen);
         }
+    }
+
+    async streamAnagrams(name) {
+        try {
+            const response = await fetch('/api/generate-anagrams-stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name }),
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                this.showError(data.error || 'Error generating anagrams');
+                this.showScreen(this.inputScreen);
+                return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let hasAnagrams = false;
+            this.searchComplete = false;
+            this.progressByLength = {};
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                
+                // Check if user stopped the search
+                if (this.searchStopped) {
+                    reader.cancel();
+                    break;
+                }
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop(); // Keep incomplete line in buffer
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        try {
+                            const message = JSON.parse(line.slice(6));
+                            
+                            if (message.type === 'start') {
+                                // Starting the stream - show loading screen
+                                this.showScreen(this.loadingScreen);
+                                this.searchStopped = false;
+                                this.allAnagrams = [];
+                                this.keptAnagrams.clear();
+                            } else if (message.type === 'progress') {
+                                // Progress update with count by length
+                                this.totalCount.textContent = message.total;
+                                this.progressByLength = message.by_length;
+                                this.updateProgressDisplay();
+                            } else if (message.type === 'anagram') {
+                                // New anagram found (before scoring)
+                                this.allAnagrams.push({ anagram: message.anagram, score: 0 });
+                                hasAnagrams = true;
+                            } else if (message.type === 'scored') {
+                                // Anagram with score
+                                const index = this.allAnagrams.findIndex(a => a.anagram === message.anagram);
+                                if (index !== -1) {
+                                    this.allAnagrams[index].score = message.score;
+                                } else {
+                                    this.allAnagrams.push({ anagram: message.anagram, score: message.score });
+                                }
+                                this.renderAnagramList();
+                            } else if (message.type === 'complete') {
+                                // Streaming complete - show completion indicator
+                                this.searchComplete = true;
+                                this.statusIndicator.classList.remove('active');
+                                this.statusIndicator.classList.add('complete');
+                                this.statusText.textContent = 'Search complete!';
+                                this.proceedAnywayBtn.style.display = 'block';
+                                this.stopSearchBtn.style.display = 'none';
+                                
+                                // Auto-transition after 2 seconds
+                                setTimeout(() => {
+                                    if (!this.searchStopped) {
+                                        this.proceedWithAnagrams();
+                                    }
+                                }, 2000);
+                                
+                                if (!hasAnagrams) {
+                                    this.showError('No anagrams found. Try a longer name!');
+                                    this.showScreen(this.inputScreen);
+                                }
+                            }
+                        } catch (e) {
+                            console.error('Error parsing message:', e);
+                        }
+                    }
+                }
+            }
+            
+            // If search was stopped manually, proceed with collected anagrams
+            if (this.searchStopped && hasAnagrams) {
+                this.proceedWithAnagrams();
+            }
+        } catch (error) {
+            console.error('Stream error:', error);
+            throw error;
+        }
+    }
+
+    updateProgressDisplay() {
+        this.progressList.innerHTML = '';
+        
+        // Sort by longest word length (descending)
+        const sortedLengths = Object.keys(this.progressByLength)
+            .map(Number)
+            .sort((a, b) => b - a);
+        
+        for (const length of sortedLengths) {
+            const count = this.progressByLength[length];
+            const item = document.createElement('div');
+            item.className = 'progress-item';
+            item.innerHTML = `
+                <span class="progress-label">${length}-letter word</span>
+                <span class="progress-count">${count}</span>
+            `;
+            this.progressList.appendChild(item);
+        }
+    }
+
+    stopSearch() {
+        this.searchStopped = true;
+        this.statusIndicator.classList.remove('active');
+        this.statusIndicator.classList.add('complete');
+        this.statusText.textContent = 'Search stopped.';
+        this.stopSearchBtn.style.display = 'none';
+        this.proceedAnywayBtn.style.display = 'block';
+    }
+
+    proceedWithAnagrams() {
+        // Transition from loading to anagram list
+        if (this.allAnagrams.length === 0) {
+            this.showError('No anagrams found. Try a longer name!');
+            this.showScreen(this.inputScreen);
+            return;
+        }
+        
+        this.showAnagramListScreen();
     }
 
     showAnagramListScreen() {
@@ -117,73 +254,143 @@ class AnagramApp {
     renderAnagramList() {
         this.anagramsList.innerHTML = '';
         
-        this.allAnagrams.forEach((anagram, index) => {
-            const item = document.createElement('div');
-            item.className = 'anagram-item';
-            item.id = `anagram-${index}`;
+        // Filter out deleted items
+        const activeItems = this.allAnagrams.filter(item => !item.deleted);
+        
+        // Find max score for gradient calculation
+        const maxScore = Math.max(...activeItems.map(a => typeof a === 'object' ? a.score : 0), 0);
+        
+        // Create array with indices and sort: kept items first (by score descending), then others (by score descending)
+        const sortedItems = activeItems
+            .map((item, activeIndex) => {
+                const originalIndex = this.allAnagrams.indexOf(item);
+                return { 
+                    originalIndex, 
+                    isKept: this.keptAnagrams.has(originalIndex), 
+                    score: (typeof item === 'object' ? item.score : 0),
+                    item
+                };
+            })
+            .sort((a, b) => {
+                // Kept items come first
+                if (a.isKept !== b.isKept) {
+                    return b.isKept ? 1 : -1;
+                }
+                // Within kept and not-kept, sort by score descending
+                return b.score - a.score;
+            });
+        
+        sortedItems.forEach((itemData) => {
+            const { originalIndex, item, score } = itemData;
+            const anagramObj = typeof item === 'object' ? item : { anagram: item, score: 0 };
+            const anagramText = anagramObj.anagram;
+            
+            const element = document.createElement('div');
+            element.className = 'anagram-item';
+            element.id = `anagram-${originalIndex}`;
+            
+            if (this.keptAnagrams.has(originalIndex)) {
+                element.classList.add('kept');
+            }
+            
+            // Calculate gradient color based on score (green to gold)
+            const scorePercentage = maxScore > 0 ? score / maxScore : 0;
+            const gradientColor = this.getGradientColor(scorePercentage);
+            element.style.borderLeftColor = gradientColor;
 
             const textDiv = document.createElement('div');
             textDiv.className = 'anagram-text';
-            textDiv.textContent = anagram;
+            
+            const anagramSpan = document.createElement('span');
+            anagramSpan.className = 'anagram-name';
+            anagramSpan.textContent = anagramText;
+            
+            const scoreSpan = document.createElement('span');
+            scoreSpan.className = 'anagram-score';
+            scoreSpan.textContent = this.getScoreDisplay(score, anagramText);
+            
+            textDiv.appendChild(anagramSpan);
+            textDiv.appendChild(scoreSpan);
 
             const actionsDiv = document.createElement('div');
             actionsDiv.className = 'anagram-actions';
 
             const keepBtn = document.createElement('button');
             keepBtn.className = 'btn-keep';
-            keepBtn.textContent = '♡ Keep';
-            keepBtn.addEventListener('click', () => this.toggleKeep(index, item, keepBtn));
+            keepBtn.textContent = this.keptAnagrams.has(originalIndex) ? '♥ Kept' : '♡ Keep';
+            keepBtn.addEventListener('click', () => this.toggleKeep(originalIndex, element, keepBtn));
 
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'btn-delete';
             deleteBtn.textContent = '✕ Delete';
-            deleteBtn.addEventListener('click', () => this.toggleDelete(index, item));
+            deleteBtn.addEventListener('click', () => this.toggleDelete(originalIndex, element));
 
             actionsDiv.appendChild(keepBtn);
             actionsDiv.appendChild(deleteBtn);
 
-            item.appendChild(textDiv);
-            item.appendChild(actionsDiv);
+            element.appendChild(textDiv);
+            element.appendChild(actionsDiv);
 
-            this.anagramsList.appendChild(item);
+            this.anagramsList.appendChild(element);
         });
 
         this.updateAnagramCount();
     }
 
+    getGradientColor(percentage) {
+        // Gradient from green (#165e3e) to gold (#d4af37)
+        const startColor = { r: 22, g: 94, b: 62 };   // #165e3e (green)
+        const endColor = { r: 212, g: 175, b: 55 };   // #d4af37 (gold)
+        
+        const r = Math.round(startColor.r + (endColor.r - startColor.r) * percentage);
+        const g = Math.round(startColor.g + (endColor.g - startColor.g) * percentage);
+        const b = Math.round(startColor.b + (endColor.b - startColor.b) * percentage);
+        
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    getLongestWordLength(anagramText) {
+        // Find the longest word in the anagram
+        const words = anagramText.split(' ');
+        return Math.max(...words.map(w => w.length));
+    }
+
+    getScoreDisplay(score, anagramText) {
+        // Always show the score on the Found Anagrams screen
+        return `Score: ${score}`;
+    }
+
     toggleKeep(index, element, button) {
         if (this.keptAnagrams.has(index)) {
             this.keptAnagrams.delete(index);
-            element.classList.remove('kept');
             button.textContent = '♡ Keep';
         } else {
             this.keptAnagrams.add(index);
-            element.classList.add('kept');
             button.textContent = '♥ Kept';
-            // Remove deleted state if it was deleted
-            element.classList.remove('deleted');
         }
-        this.updateAnagramCount();
+        this.renderAnagramList();
     }
 
     toggleDelete(index, element) {
-        if (element.classList.contains('deleted')) {
-            element.classList.remove('deleted');
-            // Restore to previous state
-            if (this.keptAnagrams.has(index)) {
-                element.classList.add('kept');
-            }
-        } else {
-            element.classList.add('deleted');
-            // Remove from kept if it was kept
+        // Add deleted animation class
+        element.classList.add('deleted');
+        
+        // After animation completes, mark as truly deleted and re-render
+        setTimeout(() => {
+            const item = this.allAnagrams[index];
+            const deletedItem = { ...item, deleted: true };
+            this.allAnagrams[index] = deletedItem;
+            
+            // If it was kept, remove it from kept set
             this.keptAnagrams.delete(index);
-        }
-        this.updateAnagramCount();
+            
+            this.renderAnagramList();
+        }, 400); // Match the animation duration
     }
 
     updateAnagramCount() {
         const keptCount = this.keptAnagrams.size;
-        const deletedCount = document.querySelectorAll('.anagram-item.deleted').length;
+        const deletedCount = this.allAnagrams.filter(item => item.deleted).length;
         const availableCount = this.allAnagrams.length - deletedCount;
         
         this.anagramCount.textContent = `${availableCount} anagrams available • ${keptCount} kept`;
@@ -193,12 +400,15 @@ class AnagramApp {
     }
 
     async proceedToRanking() {
-        // Get only kept anagrams
+        // Get only kept anagrams using their stored index
         const selectedItems = Array.from(document.querySelectorAll('.anagram-item.kept'))
             .map((el) => {
-                const index = Array.from(this.anagramsList.children).indexOf(el);
+                // Extract the original index from the element ID
+                const indexMatch = el.id.match(/anagram-(\d+)/);
+                const index = indexMatch ? parseInt(indexMatch[1]) : -1;
                 return this.allAnagrams[index];
-            });
+            })
+            .filter(item => item !== undefined && !item.deleted);
 
         if (selectedItems.length === 0) {
             this.showError('Please keep at least one anagram!');
@@ -209,12 +419,17 @@ class AnagramApp {
         this.showScreen(this.loadingScreen);
 
         try {
+            // Extract anagram texts for the backend
+            const anagramsToRank = selectedItems.map(item => 
+                typeof item === 'object' ? item.anagram : item
+            );
+            
             const response = await fetch('/api/rank-anagrams', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: this.currentName,
-                    anagrams: this.selectedAnagrams,
+                    anagrams: selectedItems,
                 }),
             });
 
@@ -255,12 +470,7 @@ class AnagramApp {
             name.className = 'voting-item-name';
             name.textContent = item.anagram;
 
-            const score = document.createElement('div');
-            score.className = 'voting-item-score';
-            score.textContent = `Score: ${item.score}`;
-
             votingItemText.appendChild(name);
-            votingItemText.appendChild(score);
 
             votingItem.appendChild(rankDisplay);
             votingItem.appendChild(votingItemText);

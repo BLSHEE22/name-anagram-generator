@@ -44,11 +44,34 @@
                 </div>
             </section>
 
-            <!-- Loading Screen -->
+            <!-- Loading Screen with Progress -->
             <section id="loadingScreen" class="screen">
                 <div class="loading-container">
-                    <div class="spinner"></div>
-                    <p>Finding amazing anagrams...</p>
+                    <div class="progress-card">
+                        <h2>🔍 Searching for Anagrams</h2>
+                        
+                        <div class="search-status">
+                            <div class="status-indicator active" id="statusIndicator"></div>
+                            <span class="status-text" id="statusText">Search in progress...</span>
+                        </div>
+                        
+                        <div class="total-count">
+                            <div class="count-number" id="totalCount">0</div>
+                            <div class="count-label">anagrams found</div>
+                        </div>
+                        
+                        <div class="progress-by-length">
+                            <h3>Breakdown by longest word:</h3>
+                            <div id="progressList" class="progress-list">
+                                <!-- Progress items will be inserted here -->
+                            </div>
+                        </div>
+                        
+                        <div class="loading-actions">
+                            <button id="stopSearchBtn" class="btn btn-secondary">Stop Search</button>
+                            <button id="proceedAnywayBtn" class="btn btn-primary" style="display: none;">Proceed with These</button>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -93,7 +116,7 @@
             <section id="resultScreen" class="screen">
                 <div class="result-container">
                     <div class="result-card">
-                        <h2>🎉 Your Ranked Anagrams</h2>
+                        <h2>Your Ranked Anagrams</h2>
                         <p class="original-name" id="originalName"></p>
                         <div id="rankedResultList" class="ranked-result-list">
                             <!-- Ranked anagrams will be inserted here -->
