@@ -95,6 +95,14 @@ class AnagramApp {
         this.allAnagrams = [];
         this.keptAnagrams.clear();
         this.inputError.style.display = 'none';
+        
+        // Reset loading screen UI to clear stale data
+        this.totalCount.textContent = '0';
+        this.progressList.innerHTML = '';
+        this.statusText.textContent = 'Search in progress...';
+        this.statusIndicator.classList.remove('complete');
+        this.statusIndicator.classList.add('active');
+        this.stopSearchBtn.style.display = 'block';
 
         this.showScreen(this.loadingScreen);
 
@@ -154,6 +162,13 @@ class AnagramApp {
                                 this.searchStopped = false;
                                 this.allAnagrams = [];
                                 this.keptAnagrams.clear();
+                                this.progressByLength = {};
+                                // Reset UI elements to clear stale data
+                                this.totalCount.textContent = '0';
+                                this.progressList.innerHTML = '';
+                                this.statusText.textContent = 'Search in progress...';
+                                this.statusIndicator.classList.remove('complete');
+                                this.statusIndicator.classList.add('active');
                             } else if (message.type === 'progress') {
                                 // Progress update with count by length
                                 this.totalCount.textContent = message.total;
