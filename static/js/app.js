@@ -39,6 +39,7 @@ class AnagramApp {
         this.anagramsList = document.getElementById('anagramsList');
         this.anagramCount = document.getElementById('anagramCount');
         this.finishSelectingBtn = document.getElementById('finishSelectingBtn');
+        this.anagramListTitle = document.querySelector('#anagramListScreen .list-header h2');
 
         // Voting screen
         this.votingList = document.getElementById('votingList');
@@ -74,6 +75,13 @@ class AnagramApp {
             screen.classList.remove('active');
         });
         screenName.classList.add('active');
+    }
+
+    capitalizeWords(str) {
+        return str.split(' ').map(word => {
+            if (word.length === 0) return word;
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+        }).join(' ');
     }
 
     async handleInputSubmit() {
@@ -247,6 +255,7 @@ class AnagramApp {
     showAnagramListScreen() {
         this.anagramsList.innerHTML = '';
         this.keptAnagrams.clear();
+        this.anagramListTitle.textContent = this.capitalizeWords(this.currentName);
         this.renderAnagramList();
         this.showScreen(this.anagramListScreen);
     }
