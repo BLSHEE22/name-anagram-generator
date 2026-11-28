@@ -271,7 +271,62 @@ class AnagramApp {
             return;
         }
         
-        this.showAnagramListScreen();
+        // Check if anagrams need scoring (search was stopped early)
+        const needsScoring = this.allAnagrams.some(item => !item.score || item.score === 0);
+        
+        if (needsScoring) {
+            // Calculate scores before showing the keep/delete screen
+            this.calculateAndProceedWithAnagrams();
+        } else {
+            this.showAnagramListScreen();
+        }
+    }
+
+    async calculateAndProceedWithAnagrams() {
+        try {
+            // Update loading screen to show scoring in progress
+            this.statusText.textContent = 'Calculating scores...';
+            this.statusIndicator.classList.add('active');
+            this.statusIndicator.classList.remove('complete');
+            this.showScreen(this.loadingScreen);
+
+            // Extract anagram texts for scoring
+            const anagrams = this.allAnagrams.map(item => 
+                typeof item === 'object' ? item.anagram : item
+            );
+            
+            const response = await fetch('/api/rank-anagrams', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: this.currentName,
+                    anagrams: anagrams.map(a => ({ anagram: a })),
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Error calculating scores');
+            }
+
+            // Update allAnagrams with the scored versions
+            if (data.ranked) {
+                data.ranked.forEach(rankedItem => {
+                    const index = this.allAnagrams.findIndex(a => a.anagram === rankedItem.anagram);
+                    if (index !== -1) {
+                        this.allAnagrams[index].score = rankedItem.score;
+                    }
+                });
+            }
+
+            // Now show the anagram list with scores
+            this.showAnagramListScreen();
+        } catch (error) {
+            console.error('Error calculating scores:', error);
+            this.showError('Error calculating scores. Please try again.');
+            this.showScreen(this.inputScreen);
+        }
     }
 
     showAnagramListScreen() {
@@ -470,6 +525,16 @@ class AnagramApp {
                 throw new Error(data.error || 'Error ranking anagrams');
             }
 
+            // Update the allAnagrams with the scored versions
+            if (data.ranked) {
+                data.ranked.forEach(rankedItem => {
+                    const index = this.allAnagrams.findIndex(a => a.anagram === rankedItem.anagram);
+                    if (index !== -1) {
+                        this.allAnagrams[index].score = rankedItem.score;
+                    }
+                });
+            }
+
             this.rankedAnagrams = data.ranked;
             this.renderDraggableList();
             this.showScreen(this.votingScreen);
@@ -538,8 +603,22 @@ class AnagramApp {
 
         if (draggedIndex < targetIndex) {
             targetItem.parentNode.insertBefore(this.draggedItem, targetItem.nextSibling);
+            // Bump items between draggedIndex and targetIndex
+            for (let i = draggedIndex; i < targetIndex; i++) {
+                allItems[i].style.animation = 'none';
+                setTimeout(() => {
+                    allItems[i].style.animation = 'bump 0.4s ease-in-out';
+                }, 10);
+            }
         } else {
             targetItem.parentNode.insertBefore(this.draggedItem, targetItem);
+            // Bump items between targetIndex and draggedIndex
+            for (let i = targetIndex + 1; i <= draggedIndex; i++) {
+                allItems[i].style.animation = 'none';
+                setTimeout(() => {
+                    allItems[i].style.animation = 'bump 0.4s ease-in-out';
+                }, 10);
+            }
         }
 
         this.updateRankNumbers();

@@ -911,7 +911,7 @@ html[data-theme="dark"] .voting-item-checkbox {
     content: '⋮⋮';
     position: absolute;
     left: 10px;
-    color: var(--secondary-color);
+    color: var(--primary-color);
     font-size: 1.2rem;
     cursor: grab;
 }
@@ -924,7 +924,7 @@ html[data-theme="dark"] .voting-item-checkbox {
     display: inline-block;
     min-width: 28px;
     padding: 3px 8px;
-    background: var(--secondary-color);
+    background: var(--primary-color);
     color: white;
     border-radius: 6px;
     font-weight: 600;
@@ -951,6 +951,10 @@ html[data-theme="dark"] .voting-item-checkbox {
     transition: var(--transition);
 }
 
+.ranked-result-item .voting-item-score {
+    display: none;
+}
+
 html[data-theme="dark"] .ranked-result-item {
     background: var(--card-bg);
     color: #ffffff;
@@ -964,21 +968,21 @@ html[data-theme="dark"] .ranked-result-item:nth-child(1) .ranking-number {
 }
 
 html[data-theme="dark"] .ranked-result-item:nth-child(2) .ranking-number {
-    background: var(--secondary-color);
+    background: var(--primary-color);
     color: white;
     opacity: 1;
 }
 
 html[data-theme="dark"] .ranked-result-item:nth-child(3) .ranking-number {
-    background: var(--secondary-color);
+    background: var(--primary-color);
     color: white;
-    opacity: 0.8;
+    opacity: 1;
 }
 
 html[data-theme="dark"] .ranked-result-item:nth-child(n+4) .ranking-number {
-    background: var(--secondary-color);
+    background: var(--primary-color);
     color: white;
-    opacity: 0.6;
+    opacity: 1;
 }
 
 /* Dark theme: Left border should be green for #1 */
@@ -986,9 +990,9 @@ html[data-theme="dark"] .ranked-result-item:nth-child(1) {
     border-left-color: var(--primary-color);
 }
 
-/* Dark theme: Left border should be red for other rankings */
+/* Dark theme: Left border should be green for all rankings */
 html[data-theme="dark"] .ranked-result-item:nth-child(n+2) {
-    border-left-color: var(--secondary-color);
+    border-left-color: var(--primary-color);
 }
 
 /* Result Container */
@@ -1083,6 +1087,21 @@ html[data-theme="dark"] .ranked-result-item:nth-child(n+2) {
     to {
         transform: translateX(0);
         opacity: 1;
+    }
+}
+
+@keyframes bump {
+    0% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-10px);
+    }
+    75% {
+        transform: translateX(10px);
+    }
+    100% {
+        transform: translateX(0);
     }
 }
 
