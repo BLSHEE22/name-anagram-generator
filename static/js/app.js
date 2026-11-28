@@ -4,10 +4,8 @@ class AnagramApp {
         this.allAnagrams = [];
         this.selectedAnagrams = [];
         this.rankedAnagrams = [];
-        this.currentCardIndex = 0;
-        this.touchStart = null;
-        this.touchEnd = null;
-        this.isAnimating = false;
+        this.keptAnagrams = new Set();
+        this.draggedItem = null;
 
         this.initializeElements();
         this.attachEventListeners();
@@ -22,17 +20,14 @@ class AnagramApp {
         // Screen references
         this.inputScreen = document.getElementById('inputScreen');
         this.loadingScreen = document.getElementById('loadingScreen');
-        this.swipeScreen = document.getElementById('swipeScreen');
+        this.anagramListScreen = document.getElementById('anagramListScreen');
         this.votingScreen = document.getElementById('votingScreen');
         this.resultScreen = document.getElementById('resultScreen');
 
-        // Swipe screen
-        this.cardStack = document.getElementById('cardStack');
-        this.currentIndex = document.getElementById('currentIndex');
-        this.totalAnagrams = document.getElementById('totalAnagrams');
-        this.acceptBtn = document.getElementById('acceptBtn');
-        this.rejectBtn = document.getElementById('rejectBtn');
-        this.progressFill = document.getElementById('progressFill');
+        // Anagram list screen
+        this.anagramsList = document.getElementById('anagramsList');
+        this.anagramCount = document.getElementById('anagramCount');
+        this.finishSelectingBtn = document.getElementById('finishSelectingBtn');
 
         // Voting screen
         this.votingList = document.getElementById('votingList');
@@ -40,8 +35,7 @@ class AnagramApp {
         this.backVotingBtn = document.getElementById('backVotingBtn');
 
         // Result screen
-        this.winnerAnagram = document.getElementById('winnerAnagram');
-        this.winnerScore = document.getElementById('winnerScore');
+        this.rankedResultList = document.getElementById('rankedResultList');
         this.originalName = document.getElementById('originalName');
         this.restartBtn = document.getElementById('restartBtn');
 
@@ -55,16 +49,10 @@ class AnagramApp {
             if (e.key === 'Enter') this.handleInputSubmit();
         });
 
-        this.acceptBtn.addEventListener('click', () => this.acceptCard());
-        this.rejectBtn.addEventListener('click', () => this.rejectCard());
-
+        this.finishSelectingBtn.addEventListener('click', () => this.proceedToRanking());
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
-        this.backVotingBtn.addEventListener('click', () => this.showSwipeScreen());
+        this.backVotingBtn.addEventListener('click', () => this.showAnagramListScreen());
         this.restartBtn.addEventListener('click', () => this.restart());
-
-        // Touch support for swiping
-        document.addEventListener('touchstart', (e) => this.handleTouchStart(e), false);
-        document.addEventListener('touchend', (e) => this.handleTouchEnd(e), false);
     }
 
     showScreen(screenName) {
@@ -84,7 +72,7 @@ class AnagramApp {
 
         this.currentName = name;
         this.selectedAnagrams = [];
-        this.currentCardIndex = 0;
+        this.keptAnagrams.clear();
         this.inputError.style.display = 'none';
 
         this.showScreen(this.loadingScreen);
@@ -111,7 +99,7 @@ class AnagramApp {
             }
 
             this.allAnagrams = data.anagrams;
-            this.showSwipeScreen();
+            this.showAnagramListScreen();
         } catch (error) {
             console.error('Error:', error);
             this.showError('An error occurred. Please try again.');
@@ -119,234 +107,105 @@ class AnagramApp {
         }
     }
 
-    showSwipeScreen() {
-        this.currentCardIndex = 0;
-        this.renderCards();
-        this.totalAnagrams.textContent = this.allAnagrams.length;
-        this.updateProgress();
-        this.showScreen(this.swipeScreen);
+    showAnagramListScreen() {
+        this.anagramsList.innerHTML = '';
+        this.keptAnagrams.clear();
+        this.renderAnagramList();
+        this.showScreen(this.anagramListScreen);
     }
 
-    renderCards() {
-        this.cardStack.innerHTML = '';
+    renderAnagramList() {
+        this.anagramsList.innerHTML = '';
+        
+        this.allAnagrams.forEach((anagram, index) => {
+            const item = document.createElement('div');
+            item.className = 'anagram-item';
+            item.id = `anagram-${index}`;
 
-        // Create cards for current and next 2 anagrams (for stacking effect)
-        for (let i = this.currentCardIndex; i < Math.min(this.currentCardIndex + 3, this.allAnagrams.length); i++) {
-            const card = this.createCard(this.allAnagrams[i], i === this.currentCardIndex);
-            this.cardStack.appendChild(card);
+            const textDiv = document.createElement('div');
+            textDiv.className = 'anagram-text';
+            textDiv.textContent = anagram;
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'anagram-actions';
+
+            const keepBtn = document.createElement('button');
+            keepBtn.className = 'btn-keep';
+            keepBtn.textContent = '♡ Keep';
+            keepBtn.addEventListener('click', () => this.toggleKeep(index, item, keepBtn));
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-delete';
+            deleteBtn.textContent = '✕ Delete';
+            deleteBtn.addEventListener('click', () => this.toggleDelete(index, item));
+
+            actionsDiv.appendChild(keepBtn);
+            actionsDiv.appendChild(deleteBtn);
+
+            item.appendChild(textDiv);
+            item.appendChild(actionsDiv);
+
+            this.anagramsList.appendChild(item);
+        });
+
+        this.updateAnagramCount();
+    }
+
+    toggleKeep(index, element, button) {
+        if (this.keptAnagrams.has(index)) {
+            this.keptAnagrams.delete(index);
+            element.classList.remove('kept');
+            button.textContent = '♡ Keep';
+        } else {
+            this.keptAnagrams.add(index);
+            element.classList.add('kept');
+            button.textContent = '♥ Kept';
+            // Remove deleted state if it was deleted
+            element.classList.remove('deleted');
         }
-
-        this.updateCardNumbers();
+        this.updateAnagramCount();
     }
 
-    createCard(anagramText, isCurrent) {
-        const card = document.createElement('div');
-        card.className = 'card';
-        if (!isCurrent) {
-            card.style.transform = `scale(${0.95 - (this.cardStack.children.length - 1) * 0.02}) translateY(${(this.cardStack.children.length - 1) * 10}px)`;
-        }
-
-        const cardTitle = document.createElement('div');
-        cardTitle.className = 'card-title';
-        cardTitle.textContent = 'Your Anagram';
-
-        const cardContent = document.createElement('div');
-        cardContent.className = 'card-content';
-        cardContent.textContent = anagramText;
-
-        const cardHint = document.createElement('div');
-        cardHint.className = 'card-hint';
-        cardHint.textContent = '← Swipe left to reject • Swipe right to accept →';
-
-        card.appendChild(cardTitle);
-        card.appendChild(cardContent);
-        card.appendChild(cardHint);
-
-        if (isCurrent) {
-            card.addEventListener('touchstart', (e) => this.handleCardTouchStart(e, card));
-            card.addEventListener('touchmove', (e) => this.handleCardTouchMove(e, card));
-            card.addEventListener('touchend', (e) => this.handleCardTouchEnd(e, card));
-        }
-
-        return card;
-    }
-
-    animateShuffleLetters(element, targetText, originalName) {
-        const chars = targetText.split('');
-        const duration = 800; // milliseconds
-        const fps = 60;
-        const frames = Math.round((duration / 1000) * fps);
-
-        let frame = 0;
-        let display = originalName.split('');
-
-        const animate = () => {
-            if (frame < frames) {
-                // Gradually reveal the target text
-                const progress = frame / frames;
-                const revealCount = Math.floor(chars.length * progress);
-
-                // Shuffle unrevealed characters
-                for (let i = revealCount; i < display.length; i++) {
-                    if (Math.random() > 0.5 || display[i] === ' ') {
-                        display[i] = chars[i];
-                    } else {
-                        const randomChar = chars[Math.floor(Math.random() * chars.length)];
-                        display[i] = randomChar;
-                    }
-                }
-
-                // Gradually show revealed characters
-                for (let i = 0; i < revealCount; i++) {
-                    display[i] = chars[i];
-                }
-
-                element.textContent = display.join('');
-                frame++;
-                requestAnimationFrame(animate);
-            } else {
-                element.textContent = targetText;
-            }
-        };
-
-        animate();
-    }
-
-    handleCardTouchStart(e, card) {
-        this.touchStart = e.changedTouches[0].clientX;
-        card.classList.add('dragging');
-    }
-
-    handleCardTouchMove(e, card) {
-        if (!this.touchStart) return;
-        const touchCurrent = e.changedTouches[0].clientX;
-        const diff = touchCurrent - this.touchStart;
-        const angle = (diff / window.innerWidth) * 20;
-
-        card.style.transform = `translateX(${diff}px) rotateZ(${angle}deg)`;
-    }
-
-    handleCardTouchEnd(e, card) {
-        if (!this.touchStart) return;
-
-        const touchEnd = e.changedTouches[0].clientX;
-        const diff = touchEnd - this.touchStart;
-        const threshold = window.innerWidth * 0.3;
-
-        card.classList.remove('dragging');
-
-        if (Math.abs(diff) > threshold) {
-            if (diff > 0) {
-                this.acceptCard();
-            } else {
-                this.rejectCard();
+    toggleDelete(index, element) {
+        if (element.classList.contains('deleted')) {
+            element.classList.remove('deleted');
+            // Restore to previous state
+            if (this.keptAnagrams.has(index)) {
+                element.classList.add('kept');
             }
         } else {
-            card.style.transform = '';
+            element.classList.add('deleted');
+            // Remove from kept if it was kept
+            this.keptAnagrams.delete(index);
         }
-
-        this.touchStart = null;
+        this.updateAnagramCount();
     }
 
-    handleTouchStart(e) {
-        this.touchStart = e.changedTouches[0].clientX;
+    updateAnagramCount() {
+        const keptCount = this.keptAnagrams.size;
+        const deletedCount = document.querySelectorAll('.anagram-item.deleted').length;
+        const availableCount = this.allAnagrams.length - deletedCount;
+        
+        this.anagramCount.textContent = `${availableCount} anagrams available • ${keptCount} kept`;
+        
+        // Enable button only if there are kept or available anagrams
+        this.finishSelectingBtn.disabled = availableCount === 0;
     }
 
-    handleTouchEnd(e) {
-        this.touchEnd = e.changedTouches[0].clientX;
-        this.handleSwipe();
-    }
+    async proceedToRanking() {
+        // Get only kept anagrams
+        const selectedItems = Array.from(document.querySelectorAll('.anagram-item.kept'))
+            .map((el) => {
+                const index = Array.from(this.anagramsList.children).indexOf(el);
+                return this.allAnagrams[index];
+            });
 
-    handleSwipe() {
-        if (!this.touchStart || !this.touchEnd) return;
-
-        const diff = this.touchStart - this.touchEnd;
-        const threshold = 50;
-
-        if (Math.abs(diff) < threshold) return;
-
-        if (diff > 0) {
-            // Swiped left
-            this.rejectCard();
-        } else {
-            // Swiped right
-            this.acceptCard();
-        }
-
-        this.touchStart = null;
-        this.touchEnd = null;
-    }
-
-    acceptCard() {
-        if (this.isAnimating) return;
-
-        const currentCard = this.cardStack.children[0];
-        if (!currentCard) return;
-
-        this.isAnimating = true;
-        const anagram = this.allAnagrams[this.currentCardIndex];
-        this.selectedAnagrams.push(anagram);
-
-        currentCard.classList.add('swiped-right');
-
-        setTimeout(() => {
-            this.currentCardIndex++;
-            this.updateProgress();
-
-            if (this.currentCardIndex >= this.allAnagrams.length) {
-                this.showVotingScreen();
-            } else {
-                this.renderCards();
-            }
-
-            this.isAnimating = false;
-        }, 400);
-    }
-
-    rejectCard() {
-        if (this.isAnimating) return;
-
-        const currentCard = this.cardStack.children[0];
-        if (!currentCard) return;
-
-        this.isAnimating = true;
-        currentCard.classList.add('swiped-left');
-
-        setTimeout(() => {
-            this.currentCardIndex++;
-            this.updateProgress();
-
-            if (this.currentCardIndex >= this.allAnagrams.length) {
-                if (this.selectedAnagrams.length === 0) {
-                    this.showError('Please select at least one anagram!');
-                    this.showSwipeScreen();
-                } else {
-                    this.showVotingScreen();
-                }
-            } else {
-                this.renderCards();
-            }
-
-            this.isAnimating = false;
-        }, 400);
-    }
-
-    updateCardNumbers() {
-        this.currentIndex.textContent = this.currentCardIndex + 1;
-    }
-
-    updateProgress() {
-        const progress = ((this.currentCardIndex) / this.allAnagrams.length) * 100;
-        this.progressFill.style.width = `${Math.min(progress, 100)}%`;
-    }
-
-    async showVotingScreen() {
-        if (this.selectedAnagrams.length === 0) {
-            this.showError('Please select at least one anagram!');
-            this.showSwipeScreen();
+        if (selectedItems.length === 0) {
+            this.showError('Please keep at least one anagram!');
             return;
         }
 
+        this.selectedAnagrams = selectedItems;
         this.showScreen(this.loadingScreen);
 
         try {
@@ -366,23 +225,28 @@ class AnagramApp {
             }
 
             this.rankedAnagrams = data.ranked;
-            this.renderVotingList();
+            this.renderDraggableList();
             this.showScreen(this.votingScreen);
         } catch (error) {
             console.error('Error:', error);
             this.showError('Error ranking anagrams. Please try again.');
-            this.showSwipeScreen();
+            this.showAnagramListScreen();
         }
     }
 
-    renderVotingList() {
+    renderDraggableList() {
         this.votingList.innerHTML = '';
-        this.selectedWinner = null;
-        this.confirmWinnerBtn.disabled = true;
 
         this.rankedAnagrams.forEach((item, index) => {
             const votingItem = document.createElement('div');
             votingItem.className = 'voting-item';
+            votingItem.draggable = true;
+            votingItem.dataset.index = index;
+            votingItem.dataset.anagram = item.anagram;
+
+            const rankDisplay = document.createElement('span');
+            rankDisplay.className = 'ranking-number';
+            rankDisplay.textContent = index + 1;
 
             const votingItemText = document.createElement('div');
             votingItemText.className = 'voting-item-text';
@@ -398,35 +262,95 @@ class AnagramApp {
             votingItemText.appendChild(name);
             votingItemText.appendChild(score);
 
-            const checkbox = document.createElement('div');
-            checkbox.className = 'voting-item-checkbox';
-            checkbox.textContent = '✓';
-
+            votingItem.appendChild(rankDisplay);
             votingItem.appendChild(votingItemText);
-            votingItem.appendChild(checkbox);
 
-            votingItem.addEventListener('click', () => {
-                document.querySelectorAll('.voting-item').forEach((item) => {
-                    item.classList.remove('selected');
-                });
-                votingItem.classList.add('selected');
-                this.selectedWinner = item;
-                this.confirmWinnerBtn.disabled = false;
-            });
+            // Drag events
+            votingItem.addEventListener('dragstart', (e) => this.handleDragStart(e, votingItem));
+            votingItem.addEventListener('dragover', (e) => this.handleDragOver(e));
+            votingItem.addEventListener('drop', (e) => this.handleDrop(e, votingItem));
+            votingItem.addEventListener('dragend', (e) => this.handleDragEnd(e));
 
             this.votingList.appendChild(votingItem);
         });
     }
 
-    showResult() {
-        if (!this.selectedWinner) {
-            this.showError('Please select a winner!');
-            return;
+    handleDragStart(e, item) {
+        this.draggedItem = item;
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+    }
+
+    handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+    }
+
+    handleDrop(e, targetItem) {
+        e.preventDefault();
+        if (!this.draggedItem || this.draggedItem === targetItem) return;
+
+        // Swap the elements
+        const allItems = Array.from(this.votingList.children);
+        const draggedIndex = allItems.indexOf(this.draggedItem);
+        const targetIndex = allItems.indexOf(targetItem);
+
+        if (draggedIndex < targetIndex) {
+            targetItem.parentNode.insertBefore(this.draggedItem, targetItem.nextSibling);
+        } else {
+            targetItem.parentNode.insertBefore(this.draggedItem, targetItem);
         }
 
+        this.updateRankNumbers();
+    }
+
+    handleDragEnd(e) {
+        if (this.draggedItem) {
+            this.draggedItem.classList.remove('dragging');
+            this.draggedItem = null;
+        }
+    }
+
+    updateRankNumbers() {
+        const items = Array.from(this.votingList.children);
+        items.forEach((item, index) => {
+            const rankNumber = item.querySelector('.ranking-number');
+            rankNumber.textContent = index + 1;
+        });
+    }
+
+    showResult() {
+        // Get the current order from the DOM
+        const orderedItems = Array.from(this.votingList.children).map((item) => {
+            const anagramText = item.querySelector('.voting-item-name').textContent;
+            return this.rankedAnagrams.find((a) => a.anagram === anagramText);
+        });
+
         this.originalName.textContent = `Original name: ${this.currentName}`;
-        this.winnerAnagram.textContent = this.selectedWinner.anagram;
-        this.winnerScore.textContent = `Confidence score: ${this.selectedWinner.score}`;
+
+        this.rankedResultList.innerHTML = '';
+        orderedItems.forEach((item, index) => {
+            const resultItem = document.createElement('div');
+            resultItem.className = 'ranked-result-item';
+
+            const rankNumber = document.createElement('span');
+            rankNumber.className = 'ranking-number';
+            rankNumber.textContent = index + 1;
+
+            const anagramName = document.createElement('div');
+            anagramName.className = 'voting-item-name';
+            anagramName.textContent = item.anagram;
+
+            const scoreText = document.createElement('div');
+            scoreText.className = 'voting-item-score';
+            scoreText.textContent = `Score: ${item.score}`;
+
+            resultItem.appendChild(rankNumber);
+            resultItem.appendChild(anagramName);
+            resultItem.appendChild(scoreText);
+
+            this.rankedResultList.appendChild(resultItem);
+        });
 
         this.showScreen(this.resultScreen);
     }
@@ -436,7 +360,7 @@ class AnagramApp {
         this.allAnagrams = [];
         this.selectedAnagrams = [];
         this.rankedAnagrams = [];
-        this.currentCardIndex = 0;
+        this.keptAnagrams.clear();
         this.nameInput.value = '';
         this.inputError.style.display = 'none';
         this.showScreen(this.inputScreen);

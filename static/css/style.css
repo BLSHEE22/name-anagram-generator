@@ -4,25 +4,69 @@
     box-sizing: border-box;
 }
 
+/* Light Theme (Christmas) */
 :root {
-    --primary-color: #1e40af;
-    --secondary-color: #dc2626;
-    --success-color: #059669;
-    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    --text-primary: #1e3a8a;
-    --text-secondary: #475569;
-    --shadow: 0 20px 60px rgba(30, 58, 138, 0.1);
-    --shadow-sm: 0 4px 12px rgba(30, 58, 138, 0.08);
+    --primary-color: #165e3e;
+    --secondary-color: #d4af37;
+    --accent-color: #c41e3a;
+    --bg-gradient: linear-gradient(135deg, #f8f5f0 0%, #f0e8e0 100%);
+    --text-primary: #1a1a1a;
+    --text-secondary: #666666;
+    --card-bg: #fffaf5;
+    --shadow: 0 20px 60px rgba(22, 94, 62, 0.15);
+    --shadow-sm: 0 4px 12px rgba(22, 94, 62, 0.08);
     --radius: 20px;
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --pattern-color: rgba(22, 94, 62, 0.04);
+}
+
+/* Dark Theme (Christmas) */
+html[data-theme="dark"] {
+    --primary-color: #c41e3a;
+    --secondary-color: #165e3e;
+    --accent-color: #d4af37;
+    --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    --text-primary: #f0e8e0;
+    --text-secondary: #b0a090;
+    --card-bg: #2d2d44;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --pattern-color: rgba(196, 30, 58, 0.08);
+}
+
+@font-face {
+    font-family: 'Google Sans Flex';
+    src: url('/static/fonts/google-sans-flex.woff2') format('woff2');
+    font-display: swap;
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    font-family: 'Google Sans Flex', sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
+    position: relative;
+    transition: var(--transition);
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 100px, var(--pattern-color) 100px, var(--pattern-color) 200px),
+        repeating-linear-gradient(-45deg, transparent, transparent 100px, rgba(0, 0, 0, 0.02) 100px, rgba(0, 0, 0, 0.02) 200px),
+        radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(196, 30, 58, 0.05) 0%, transparent 50%),
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><pattern id="xmas" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse" opacity="0.04"><text x="10" y="20" font-family="Arial" font-size="14" fill="%23165e3e">🎄</text><text x="40" y="45" font-family="Arial" font-size="12" fill="%23c41e3a">🎅</text><text x="70" y="30" font-family="Arial" font-size="13" fill="%23d4af37">✨</text><text x="20" y="80" font-family="Arial" font-size="11" fill="%23165e3e">❄️</text><text x="60" y="75" font-family="Arial" font-size="14" fill="%23c41e3a">🎄</text></pattern></defs><rect width="100" height="100" fill="none"/><use href="%23xmas"/></svg>');
+    pointer-events: none;
+    z-index: -1;
+    transition: var(--transition);
 }
 
 .container {
@@ -89,13 +133,14 @@ body {
 
 /* Input Card */
 .input-card {
-    background: white;
+    background: var(--card-bg);
     padding: 50px 40px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     text-align: center;
     max-width: 500px;
     width: 100%;
+    transition: var(--transition);
 }
 
 .input-card h2 {
@@ -114,17 +159,28 @@ body {
 .name-input {
     flex: 1;
     padding: 15px 20px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid #d1d5db;
     border-radius: 10px;
     font-size: 1rem;
     transition: var(--transition);
     outline: none;
     color: var(--text-primary);
+    background: white;
+}
+
+html[data-theme="dark"] .name-input {
+    background: #3a3a52;
+    border-color: #555;
+    color: var(--text-primary);
 }
 
 .name-input:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    box-shadow: 0 0 0 3px rgba(22, 94, 62, 0.1);
+}
+
+html[data-theme="dark"] .name-input:focus {
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
 }
 
 .helper-text {
@@ -134,12 +190,13 @@ body {
 }
 
 .error-message {
-    color: var(--secondary-color);
+    color: #c41e3a;
     font-size: 0.95rem;
     margin-top: 15px;
     padding: 10px;
-    background: #fee2e2;
+    background: rgba(196, 30, 58, 0.1);
     border-radius: 8px;
+    transition: var(--transition);
 }
 
 /* Buttons */
@@ -160,8 +217,16 @@ body {
     color: white;
 }
 
+html[data-theme="dark"] .btn-primary {
+    background: #165e3e;
+}
+
+html[data-theme="dark"] .btn-primary:hover {
+    background: #0d4620;
+}
+
 .btn-primary:hover {
-    background: #4f46e5;
+    background: var(--secondary-color);
     transform: translateY(-2px);
     box-shadow: var(--shadow-sm);
 }
@@ -172,6 +237,13 @@ body {
 
 .btn-secondary {
     background: #e5e7eb;
+    color: var(--text-primary);
+}
+
+html[data-theme="dark"] .btn-secondary {
+    background: #3a3a52;
+    color: var(--text-primary);
+}
     color: #374151;
 }
 
@@ -180,12 +252,20 @@ body {
 }
 
 .btn-success {
-    background: var(--success-color);
+    background: var(--primary-color);
     color: white;
 }
 
+html[data-theme="dark"] .btn-success {
+    background: #165e3e;
+}
+
+html[data-theme="dark"] .btn-success:hover {
+    background: #0d4620;
+}
+
 .btn-success:hover {
-    background: #059669;
+    background: #1a2a4d;
     transform: translateY(-2px);
     box-shadow: var(--shadow-sm);
 }
@@ -348,7 +428,7 @@ body {
 .progress-bar {
     width: 100%;
     height: 4px;
-    background: #cbd5e1;
+    background: #d1d5db;
     border-radius: 2px;
     overflow: hidden;
 }
@@ -359,14 +439,158 @@ body {
     transition: width 0.3s ease-in-out;
 }
 
-/* Voting Container */
-.voting-container {
-    background: white;
+/* Anagram List Screen */
+.anagram-list-container {
+    background: var(--card-bg);
     padding: 40px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     max-width: 600px;
     width: 100%;
+    transition: var(--transition);
+}
+
+.list-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.list-header h2 {
+    font-size: 2rem;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.list-info {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.anagrams-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 30px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 15px;
+    transition: var(--transition);
+}
+
+html[data-theme="dark"] .anagrams-list {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.anagram-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--primary-color);
+    transition: var(--transition);
+    animation: slideIn 0.3s ease-out;
+}
+
+html[data-theme="dark"] .anagram-item {
+    background: #3a3a52;
+    color: var(--text-primary);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.anagram-item:hover {
+    box-shadow: 0 4px 12px rgba(22, 94, 62, 0.15);
+}
+
+html[data-theme="dark"] .anagram-item:hover {
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+}
+
+.anagram-item.kept {
+    background: rgba(212, 175, 55, 0.15);
+    border-left-color: var(--secondary-color);
+}
+
+html[data-theme="dark"] .anagram-item.kept {
+    background: rgba(196, 30, 58, 0.2);
+    border-left-color: var(--secondary-color);
+}
+
+.anagram-item.deleted {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.anagram-text {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.anagram-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.anagram-actions button {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.btn-keep {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-keep:hover {
+    background: #1a2a4d;
+    transform: scale(1.05);
+}
+
+.btn-delete {
+    background: #f3e8ff;
+    color: #6b21a8;
+}
+
+.btn-delete:hover {
+    background: #e9d5ff;
+}
+
+.list-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.list-actions .btn {
+    flex: 1;
+}
+
+/* Voting Container */
+.voting-container {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 600px;
+    width: 100%;
+    transition: var(--transition);
 }
 
 .voting-container h2 {
@@ -390,8 +614,8 @@ body {
 
 .voting-item {
     padding: 20px;
-    background: #f8fafc;
-    border: 2px solid #cbd5e1;
+    background: white;
+    border: 2px solid #d1d5db;
     border-radius: 12px;
     margin-bottom: 12px;
     cursor: pointer;
@@ -401,14 +625,27 @@ body {
     align-items: center;
 }
 
+html[data-theme="dark"] .voting-item {
+    background: #3a3a52;
+    border-color: #555;
+}
+
 .voting-item:hover {
     border-color: var(--primary-color);
-    background: #eff6ff;
+    background: rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="dark"] .voting-item:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .voting-item.selected {
     border-color: var(--primary-color);
-    background: #dbeafe;
+    background: rgba(22, 94, 62, 0.1);
+}
+
+html[data-theme="dark"] .voting-item.selected {
+    background: rgba(196, 30, 58, 0.2);
 }
 
 .voting-item-text {
@@ -430,13 +667,17 @@ body {
 .voting-item-checkbox {
     width: 24px;
     height: 24px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid #d1d5db;
     border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-left: 15px;
     transition: var(--transition);
+}
+
+html[data-theme="dark"] .voting-item-checkbox {
+    border-color: #555;
 }
 
 .voting-item.selected .voting-item-checkbox {
@@ -454,19 +695,126 @@ body {
     flex: 1;
 }
 
+/* Draggable List */
+.draggable-list {
+    cursor: grab;
+}
+
+.draggable-list .voting-item {
+    cursor: grab;
+    user-select: none;
+    position: relative;
+}
+
+.draggable-list .voting-item:active {
+    cursor: grabbing;
+    opacity: 0.8;
+    box-shadow: 0 10px 25px var(--shadow-sm);
+}
+
+.draggable-list .voting-item.dragging {
+    opacity: 0.5;
+    transform: scale(0.98);
+}
+
+.draggable-list .voting-item::before {
+    content: '⋮⋮';
+    position: absolute;
+    left: 10px;
+    color: var(--secondary-color);
+    font-size: 1.2rem;
+    cursor: grab;
+}
+
+.draggable-list .voting-item:active::before {
+    cursor: grabbing;
+}
+
+.ranking-number {
+    display: inline-block;
+    min-width: 30px;
+    padding: 5px 10px;
+    background: var(--secondary-color);
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-right: 15px;
+    transition: var(--transition);
+}
+
+.ranked-result-list {
+    text-align: left;
+    margin: 30px 0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.ranked-result-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.05);
+    border-left: 4px solid var(--secondary-color);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    animation: slideIn 0.3s ease-out;
+    transition: var(--transition);
+}
+
+html[data-theme="dark"] .ranked-result-item {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.ranked-result-item:nth-child(1) .ranking-number {
+    background: var(--primary-color);
+    color: white;
+    font-size: 1.1rem;
+}
+
+.ranked-result-item:nth-child(2) .ranking-number {
+    background: var(--secondary-color);
+    color: var(--text-primary);
+    opacity: 0.8;
+}
+
+.ranked-result-item:nth-child(3) .ranking-number {
+    background: var(--secondary-color);
+    color: var(--text-primary);
+    opacity: 0.6;
+}
+
+.ranked-result-item:nth-child(n+4) .ranking-number {
+    background: var(--secondary-color);
+    color: var(--text-primary);
+    opacity: 0.4;
+}
+
+/* Dark theme: #1 badge should always be green */
+html[data-theme="dark"] .ranked-result-item:nth-child(1) .ranking-number {
+    background: #165e3e;
+    color: white;
+    font-size: 1.1rem;
+}
+
+/* Dark theme: Left border should be green for #1 */
+html[data-theme="dark"] .ranked-result-item:nth-child(1) {
+    border-left-color: #165e3e;
+}
+
 /* Result Container */
 .result-container {
     text-align: center;
 }
 
 .result-card {
-    background: white;
+    background: var(--card-bg);
     padding: 50px 40px;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     max-width: 600px;
     width: 100%;
     color: var(--text-primary);
+    transition: var(--transition);
 }
 
 .result-card h2 {
@@ -485,9 +833,11 @@ body {
 .winning-anagram-container {
     margin: 40px 0;
     padding: 40px;
-    background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+    background: var(--primary-color);
     border-radius: 15px;
     color: white;
+    transition: var(--transition);
+}
 }
 }
 
@@ -590,4 +940,38 @@ body {
     .winning-anagram {
         font-size: 2rem;
     }
+}
+
+/* Theme Toggle */
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #8b7ba8;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    z-index: 1000;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: var(--shadow);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+html[data-theme="dark"] .theme-toggle {
+    background: #8b7ba8;
 }

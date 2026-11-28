@@ -4,9 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Name Anagram Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🎄</button>
+
     <div class="container">
         <!-- Header -->
         <header class="header">
@@ -45,33 +52,22 @@
                 </div>
             </section>
 
-            <!-- Swipe Screen -->
-            <section id="swipeScreen" class="screen">
-                <div class="swipe-container">
-                    <div class="swipe-header">
-                        <h2 id="swipeTitle">Pick Your Favorites</h2>
-                        <p class="swipe-counter">
-                            <span id="currentIndex">0</span> / <span id="totalAnagrams">0</span>
-                        </p>
+            <!-- Anagram List Screen -->
+            <section id="anagramListScreen" class="screen">
+                <div class="anagram-list-container">
+                    <div class="list-header">
+                        <h2>Found Anagrams</h2>
+                        <p class="list-info" id="anagramCount">0 anagrams found</p>
                     </div>
 
-                    <div class="card-container">
-                        <div id="cardStack" class="card-stack">
-                            <!-- Cards will be inserted here by JavaScript -->
-                        </div>
+                    <div id="anagramsList" class="anagrams-list">
+                        <!-- Anagrams will be inserted here as they're found -->
                     </div>
 
-                    <div class="swipe-actions">
-                        <button id="rejectBtn" class="btn btn-secondary" title="Swipe Left / Click to Reject">
-                            👎 Reject
+                    <div class="list-actions">
+                        <button id="finishSelectingBtn" class="btn btn-success" disabled>
+                            Continue to Voting
                         </button>
-                        <button id="acceptBtn" class="btn btn-success" title="Swipe Right / Click to Accept">
-                            👍 Accept
-                        </button>
-                    </div>
-
-                    <div class="progress-bar">
-                        <div id="progressFill" class="progress-fill"></div>
                     </div>
                 </div>
             </section>
@@ -79,16 +75,16 @@
             <!-- Voting Screen -->
             <section id="votingScreen" class="screen">
                 <div class="voting-container">
-                    <h2>Vote for Your Favorite</h2>
-                    <p class="voting-subtitle">Pick your top anagram!</p>
+                    <h2>Rank Your Anagrams</h2>
+                    <p class="voting-subtitle">Drag to reorder your favorites</p>
                     
-                    <div id="votingList" class="voting-list">
+                    <div id="votingList" class="voting-list draggable-list">
                         <!-- Items will be inserted here by JavaScript -->
                     </div>
 
                     <div class="voting-actions">
                         <button id="backVotingBtn" class="btn btn-secondary">← Back</button>
-                        <button id="confirmWinnerBtn" class="btn btn-success" disabled>Confirm Winner</button>
+                        <button id="confirmWinnerBtn" class="btn btn-success">Confirm & View</button>
                     </div>
                 </div>
             </section>
@@ -97,12 +93,11 @@
             <section id="resultScreen" class="screen">
                 <div class="result-container">
                     <div class="result-card">
-                        <h2>🎉 Your Winner</h2>
+                        <h2>🎉 Your Ranked Anagrams</h2>
                         <p class="original-name" id="originalName"></p>
-                        <div class="winning-anagram-container">
-                            <div id="winnerAnagram" class="winning-anagram"></div>
+                        <div id="rankedResultList" class="ranked-result-list">
+                            <!-- Ranked anagrams will be inserted here -->
                         </div>
-                        <p class="winner-score" id="winnerScore"></p>
                         <button id="restartBtn" class="btn btn-primary">Generate Another</button>
                     </div>
                 </div>
@@ -112,6 +107,29 @@
 
     <!-- Toast Notifications -->
     <div id="toast" class="toast"></div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Load saved theme or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        updateToggleIcon(savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateToggleIcon(newTheme);
+        });
+        
+        function updateToggleIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🎄' : '❄️';
+        }
+    </script>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
