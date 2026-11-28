@@ -2,6 +2,11 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Google Sans Flex', sans-serif;
+}
+
+p {
+    font-family: 'Google Sans Flex', sans-serif;
 }
 
 /* Light Theme (Christmas) */
@@ -168,6 +173,7 @@ body::before {
     outline: none;
     color: var(--text-primary);
     background: white;
+    font-family: 'Google Sans Flex', sans-serif;
 }
 
 html[data-theme="dark"] .name-input {
@@ -189,6 +195,7 @@ html[data-theme="dark"] .name-input:focus {
     color: var(--text-secondary);
     font-size: 0.9rem;
     margin-top: 15px;
+    font-family: 'Google Sans Flex', sans-serif;
 }
 
 .error-message {
@@ -199,6 +206,7 @@ html[data-theme="dark"] .name-input:focus {
     background: rgba(196, 30, 58, 0.1);
     border-radius: 8px;
     transition: var(--transition);
+    font-family: 'Google Sans Flex', sans-serif;
 }
 
 /* Buttons */
@@ -212,6 +220,7 @@ html[data-theme="dark"] .name-input:focus {
     transition: var(--transition);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    font-family: 'Google Sans Flex', sans-serif;
 }
 
 .btn-primary {
@@ -840,6 +849,7 @@ html[data-theme="dark"] .voting-item.selected {
 
 .voting-item-text {
     flex: 1;
+    order: 1;
 }
 
 .voting-item-name {
@@ -847,6 +857,11 @@ html[data-theme="dark"] .voting-item.selected {
     font-weight: 600;
     color: var(--text-primary);
     margin-bottom: 2px;
+}
+
+.draggable-list .voting-item-text {
+    margin-left: 20px;
+    order: 1;
 }
 
 .voting-item-score {
@@ -894,26 +909,33 @@ html[data-theme="dark"] .voting-item-checkbox {
     cursor: grab;
     user-select: none;
     position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .draggable-list .voting-item:active {
     cursor: grabbing;
-    opacity: 0.8;
-    box-shadow: 0 10px 25px var(--shadow-sm);
+    opacity: 0.9;
+    box-shadow: 0 15px 35px rgba(16, 185, 129, 0.3);
+    transform: scale(1.02);
 }
 
 .draggable-list .voting-item.dragging {
-    opacity: 0.5;
-    transform: scale(0.98);
+    opacity: 0.6;
+    transform: scale(0.97);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
 }
 
 .draggable-list .voting-item::before {
     content: '⋮⋮';
-    position: absolute;
-    left: 10px;
+    position: relative;
     color: var(--primary-color);
     font-size: 1.2rem;
     cursor: grab;
+    margin-left: 10px;
+    order: 2;
 }
 
 .draggable-list .voting-item:active::before {
@@ -921,15 +943,24 @@ html[data-theme="dark"] .voting-item-checkbox {
 }
 
 .ranking-number {
-    display: inline-block;
-    min-width: 28px;
-    padding: 3px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
     background: var(--primary-color);
     color: white;
     border-radius: 6px;
     font-weight: 600;
-    margin-right: 10px;
     transition: var(--transition);
+    order: 0;
+    flex-shrink: 0;
+}
+
+.draggable-list .ranking-number {
+    margin-right: 0;
+    margin-left: auto;
 }
 
 .ranked-result-list {
@@ -953,6 +984,10 @@ html[data-theme="dark"] .voting-item-checkbox {
 
 .ranked-result-item .voting-item-score {
     display: none;
+}
+
+.ranked-result-item .voting-item-name {
+    margin-left: 15px;
 }
 
 html[data-theme="dark"] .ranked-result-item {
@@ -1092,16 +1127,35 @@ html[data-theme="dark"] .ranked-result-item:nth-child(n+2) {
 
 @keyframes bump {
     0% {
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
+        opacity: 1;
     }
-    25% {
-        transform: translateX(-10px);
+    15% {
+        transform: translateX(-8px) scale(0.98);
+    }
+    35% {
+        transform: translateX(8px) scale(0.98);
+    }
+    50% {
+        transform: translateX(-4px) scale(0.99);
     }
     75% {
-        transform: translateX(10px);
+        transform: translateX(2px) scale(0.99);
     }
     100% {
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes smoothSlide {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 

@@ -36,6 +36,7 @@ class AnagramApp {
         this.totalCount = document.getElementById('totalCount');
         this.progressList = document.getElementById('progressList');
         this.stopSearchBtn = document.getElementById('stopSearchBtn');
+        this.loadingScreenTitle = document.getElementById('loadingScreenTitle');
 
         // Anagram list screen
         this.anagramsList = document.getElementById('anagramsList');
@@ -109,6 +110,7 @@ class AnagramApp {
         this.statusIndicator.classList.remove('complete');
         this.statusIndicator.classList.add('active');
         this.stopSearchBtn.style.display = 'block';
+        this.loadingScreenTitle.textContent = this.capitalizeWords(name);
 
         this.showScreen(this.loadingScreen);
 
@@ -603,22 +605,8 @@ class AnagramApp {
 
         if (draggedIndex < targetIndex) {
             targetItem.parentNode.insertBefore(this.draggedItem, targetItem.nextSibling);
-            // Bump items between draggedIndex and targetIndex
-            for (let i = draggedIndex; i < targetIndex; i++) {
-                allItems[i].style.animation = 'none';
-                setTimeout(() => {
-                    allItems[i].style.animation = 'bump 0.4s ease-in-out';
-                }, 10);
-            }
         } else {
             targetItem.parentNode.insertBefore(this.draggedItem, targetItem);
-            // Bump items between targetIndex and draggedIndex
-            for (let i = targetIndex + 1; i <= draggedIndex; i++) {
-                allItems[i].style.animation = 'none';
-                setTimeout(() => {
-                    allItems[i].style.animation = 'bump 0.4s ease-in-out';
-                }, 10);
-            }
         }
 
         this.updateRankNumbers();
