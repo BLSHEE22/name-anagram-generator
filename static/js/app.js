@@ -848,6 +848,12 @@ class AnagramApp {
             const rankNumber = document.createElement('span');
             rankNumber.className = 'ranking-number';
             rankNumber.textContent = index + 1;
+            // Alternate colors: 1st is green (even index), 2nd is red (odd index), etc.
+            if (index % 2 === 0) {
+                rankNumber.classList.add('rank-green');
+            } else {
+                rankNumber.classList.add('rank-red');
+            }
 
             const anagramName = document.createElement('div');
             anagramName.className = 'voting-item-name';

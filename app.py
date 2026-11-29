@@ -166,7 +166,7 @@ def generate_anagrams():
         return jsonify({"error": str(e), "anagrams": []}), 500
 
 
-def process_anagrams_streaming(name, max_anagrams=100):
+def process_anagrams_streaming(name, max_anagrams=10000):
     """Generate anagrams as they are found, yielding them incrementally. Stop at max_anagrams."""
     all_anagrams = []
     top_anagrams_dict = {}

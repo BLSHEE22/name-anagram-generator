@@ -258,6 +258,14 @@ html[data-theme="dark"] .btn-secondary {
 
 .btn-secondary:hover {
     background: #d1d5db;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+html[data-theme="dark"] .btn-secondary:hover {
+    background: #555555;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
 }
 
 .btn-success {
@@ -1017,39 +1025,24 @@ html[data-theme="dark"] .ranked-result-item {
     color: #ffffff;
 }
 
-/* Dark theme: #1 badge should be festive green, #2+ should be red */
-html[data-theme="dark"] .ranked-result-item:nth-child(1) .ranking-number {
+/* Dark theme: Alternate green (odd) and red (even) for ranking numbers */
+html[data-theme="dark"] .ranked-result-item:nth-child(odd) .ranking-number {
     background: var(--primary-color);
     color: #ffffff;
-    font-size: 1.1rem;
 }
 
-html[data-theme="dark"] .ranked-result-item:nth-child(2) .ranking-number {
-    background: var(--primary-color);
-    color: white;
-    opacity: 1;
+html[data-theme="dark"] .ranked-result-item:nth-child(even) .ranking-number {
+    background: var(--secondary-color);
+    color: #ffffff;
 }
 
-html[data-theme="dark"] .ranked-result-item:nth-child(3) .ranking-number {
-    background: var(--primary-color);
-    color: white;
-    opacity: 1;
-}
-
-html[data-theme="dark"] .ranked-result-item:nth-child(n+4) .ranking-number {
-    background: var(--primary-color);
-    color: white;
-    opacity: 1;
-}
-
-/* Dark theme: Left border should be green for #1 */
-html[data-theme="dark"] .ranked-result-item:nth-child(1) {
+/* Dark theme: Alternate green and red borders */
+html[data-theme="dark"] .ranked-result-item:nth-child(odd) {
     border-left-color: var(--primary-color);
 }
 
-/* Dark theme: Left border should be green for all rankings */
-html[data-theme="dark"] .ranked-result-item:nth-child(n+2) {
-    border-left-color: var(--primary-color);
+html[data-theme="dark"] .ranked-result-item:nth-child(even) {
+    border-left-color: var(--secondary-color);
 }
 
 /* Result Container */
