@@ -294,6 +294,16 @@ html[data-theme="dark"] .btn-success:hover {
     color: #9ca3af;
     cursor: not-allowed;
     transform: none;
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .btn-success:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
 }
 
 /* Loading Screen */
