@@ -145,6 +145,10 @@ Edit `config.py` to customize:
 - Counter showing current position
 - Shuffling animation on each anagram
 
+### Selection Rounds
+- Keep your favorites in each round and select **Next** to move on. An animation highlights kept anagrams and strikes out unkept ones before the next round; it is skipped when reduced motion is enabled.
+- The round indicator shows the current round and total rounds. In the final round, select **Continue to Voting**.
+
 ### Voting Screen
 - Ranked list of accepted anagrams
 - Visual score display for each option

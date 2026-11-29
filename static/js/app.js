@@ -17,6 +17,8 @@ class AnagramApp {
         this.currentPage = 1;
         this.itemsPerPage = ITEMS_PER_PAGE;
         this.totalPages = 1;
+        this.roundAnagramIndices = [];
+        this.roundTransitioning = false;
         
         // Voting pagination
         this.votingCurrentPage = 1;
@@ -57,7 +59,6 @@ class AnagramApp {
         this.anagramListTitle = document.querySelector('#anagramListScreen .list-header h2');
         this.paginationControls = document.getElementById('paginationControls');
         this.prevPageBtn = document.getElementById('prevPageBtn');
-        this.nextPageBtn = document.getElementById('nextPageBtn');
         this.pageInfo = document.getElementById('pageInfo');
 
         // Voting screen
@@ -91,13 +92,18 @@ class AnagramApp {
         this.stopSearchBtn.addEventListener('click', () => this.stopSearch());
         this.themeToggle.addEventListener('click', () => this.toggleTheme());
 
-        this.finishSelectingBtn.addEventListener('click', () => this.proceedToRanking());
+        this.finishSelectingBtn.addEventListener('click', () => {
+            if (this.currentPage < this.totalPages) {
+                this.nextPage();
+            } else {
+                this.proceedToRanking();
+            }
+        });
         this.confirmWinnerBtn.addEventListener('click', () => this.showResult());
         this.backVotingBtn.addEventListener('click', () => this.showAnagramListScreen());
         this.restartBtn.addEventListener('click', () => this.restart());
         
         this.prevPageBtn.addEventListener('click', () => this.previousPage());
-        this.nextPageBtn.addEventListener('click', () => this.nextPage());
         
         this.votingPrevPageBtn.addEventListener('click', () => this.votingPreviousPage());
         this.votingNextPageBtn.addEventListener('click', () => this.votingNextPage());
@@ -480,6 +486,12 @@ class AnagramApp {
         this.anagramsList.innerHTML = '';
         this.currentPage = 1;
         this.keptAnagrams.clear();
+        this.roundAnagramIndices = this.allAnagrams
+            .map((item, index) => ({ item, index, score: typeof item === 'object' ? item.score : 0 }))
+            .filter(({ item }) => !item.deleted)
+            .sort((a, b) => b.score - a.score)
+            .map(({ index }) => index);
+        this.totalPages = Math.max(1, Math.ceil(this.roundAnagramIndices.length / this.itemsPerPage));
         this.anagramListTitle.textContent = this.capitalizeWords(this.currentName);
         this.renderAnagramList();
         this.showScreen(this.anagramListScreen);
@@ -491,41 +503,18 @@ class AnagramApp {
         // Filter out deleted items
         const activeItems = this.allAnagrams.filter(item => !item.deleted);
         
-        // Calculate total pages
-        this.totalPages = Math.ceil(activeItems.length / this.itemsPerPage);
-        
-        // Reset to page 1 if current page exceeds total
-        if (this.currentPage > this.totalPages) {
-            this.currentPage = Math.max(1, this.totalPages);
-        }
-        
         // Find max score for gradient calculation
         const maxScore = Math.max(...activeItems.map(a => typeof a === 'object' ? a.score : 0), 0);
-        
-        // Create array with indices and sort by score (descending)
-        const sortedItems = activeItems
-            .map((item, activeIndex) => {
-                const originalIndex = this.allAnagrams.indexOf(item);
-                return { 
-                    originalIndex, 
-                    isKept: this.keptAnagrams.has(originalIndex), 
-                    score: (typeof item === 'object' ? item.score : 0),
-                    item
-                };
-            })
-            .sort((a, b) => b.score - a.score); // Sort by score descending
         
         // Get items for current page
         const startIndex = (this.currentPage - 1) * this.itemsPerPage;
         const endIndex = startIndex + this.itemsPerPage;
-        let pageItems = sortedItems.slice(startIndex, endIndex);
-        
-        // If this is the last page and we have fewer items,
-        // maintain the page height with CSS
-        if (pageItems.length < this.itemsPerPage && this.currentPage === this.totalPages && sortedItems.length > 0) {
-            // This is the last page with fewer items - keep what we have
-            // but maintain the page height with CSS
-        }
+        const pageItems = this.roundAnagramIndices.slice(startIndex, endIndex)
+            .map(originalIndex => {
+                const item = this.allAnagrams[originalIndex];
+                return { originalIndex, item, score: typeof item === 'object' ? item.score : 0 };
+            })
+            .filter(({ item }) => !item.deleted);
         
         pageItems.forEach((itemData) => {
             const { originalIndex, item, score } = itemData;
@@ -645,21 +634,12 @@ class AnagramApp {
     }
 
     updatePaginationControls() {
-        // Show pagination only if there are multiple pages
-        if (this.totalPages > 1) {
-            this.paginationControls.style.display = 'flex';
-            this.prevPageBtn.disabled = this.currentPage === 1;
-            this.nextPageBtn.disabled = this.currentPage === this.totalPages;
-            // Hide next button on final page
-            this.nextPageBtn.style.display = this.nextPageBtn.disabled ? 'none' : 'block';
-            this.pageInfo.textContent = `Round ${this.currentPage}`;
-        } else {
-            this.paginationControls.style.display = 'none';
-        }
+        this.paginationControls.style.display = 'flex';
+        this.prevPageBtn.disabled = this.currentPage === 1;
+        this.pageInfo.textContent = `Round ${this.currentPage} of ${this.totalPages}`;
 
-        // Enable "Continue to Voting" button only on the last page
         const isLastPage = this.currentPage === this.totalPages;
-        this.finishSelectingBtn.disabled = !isLastPage;
+        this.finishSelectingBtn.textContent = isLastPage ? 'Continue to Voting' : 'Next';
     }
 
     previousPage() {
@@ -675,14 +655,35 @@ class AnagramApp {
     }
 
     nextPage() {
-        if (this.currentPage < this.totalPages) {
-            // Auto-delete non-kept anagrams from current page before moving
+        if (this.roundTransitioning || this.currentPage >= this.totalPages) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.roundTransitioning = true;
+        this.finishSelectingBtn.disabled = true;
+        this.prevPageBtn.disabled = true;
+        this.anagramsList.querySelectorAll('button').forEach(button => {
+            button.disabled = true;
+        });
+
+        const advance = () => {
             this.deleteNonKeptFromCurrentPage();
-            
             this.currentPage++;
+            this.anagramsList.classList.remove('round-exiting');
+            this.roundTransitioning = false;
             this.renderAnagramList();
-            // Scroll to top of list
-            this.anagramsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (!reducedMotion) {
+                this.anagramsList.classList.add('round-entering');
+                setTimeout(() => this.anagramsList.classList.remove('round-entering'), 400);
+            }
+            this.anagramsList.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        };
+
+        this.anagramsList.classList.remove('round-entering');
+        if (reducedMotion) {
+            advance();
+        } else {
+            this.anagramsList.classList.add('round-exiting');
+            setTimeout(advance, 700);
         }
     }
 

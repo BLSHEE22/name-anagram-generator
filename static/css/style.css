@@ -686,6 +686,42 @@ html[data-theme="dark"] .anagram-item.kept {
     font-weight: 500;
 }
 
+.round-exiting .anagram-item.kept {
+    animation: roundKeep 0.7s ease-in-out forwards;
+}
+
+.round-exiting .anagram-item:not(.kept) {
+    animation: roundDiscard 0.7s ease-in-out forwards;
+}
+
+.round-exiting .anagram-item:not(.kept) .anagram-name {
+    background: linear-gradient(#c41e3a, #c41e3a) left center / 0 2px no-repeat;
+    animation: roundScratch 0.7s ease-in-out forwards;
+}
+
+.anagrams-list.round-entering {
+    animation: roundEnter 0.4s ease-out;
+}
+
+@keyframes roundKeep {
+    40% { transform: translateX(8px); box-shadow: 0 0 0 2px #22c55e inset; }
+    100% { transform: translateX(20px); opacity: 0; }
+}
+
+@keyframes roundDiscard {
+    55% { opacity: 1; }
+    100% { transform: translateX(-20px); opacity: 0; }
+}
+
+@keyframes roundScratch {
+    45%, 100% { background-size: 100% 2px; }
+}
+
+@keyframes roundEnter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .anagram-item.deleted {
     animation: fadeAndSlideUp 0.4s ease-out forwards;
 }
@@ -803,21 +839,6 @@ html[data-theme="dark"] .pagination-controls {
     text-align: center;
 }
 
-#nextPageBtn {
-    position: absolute;
-    right: 15px;
-    transition: all 0.2s ease;
-}
-
-#nextPageBtn:hover:not(:disabled) {
-    transform: translateX(3px);
-    color: var(--primary-color);
-}
-
-#nextPageBtn:disabled {
-    display: none;
-}
-
 /* Voting Pagination Controls */
 .voting-pagination-controls {
     position: relative;
@@ -887,6 +908,7 @@ html[data-theme="dark"] .voting-pagination-controls {
 
 .voting-list {
     flex: 1;
+    max-height: 408px;
     overflow-y: auto;
     margin-bottom: 20px;
     padding-right: 8px;
@@ -1154,6 +1176,7 @@ html[data-theme="dark"] .ranked-result-item:nth-child(even) {
 
 .ranked-result-list {
     flex: 1;
+    max-height: 348px;
     overflow-y: auto;
     text-align: left;
     margin: 20px 0;
