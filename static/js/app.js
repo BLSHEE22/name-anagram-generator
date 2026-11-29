@@ -648,9 +648,9 @@ class AnagramApp {
             this.paginationControls.style.display = 'none';
         }
 
-        // Show "Continue to Voting" button only on the last page
+        // Enable "Continue to Voting" button only on the last page
         const isLastPage = this.currentPage === this.totalPages;
-        this.finishSelectingBtn.style.display = isLastPage ? 'block' : 'none';
+        this.finishSelectingBtn.disabled = !isLastPage;
     }
 
     previousPage() {
