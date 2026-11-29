@@ -955,11 +955,11 @@ class AnagramApp {
         const html = document.documentElement;
         if (theme === 'dark') {
             html.setAttribute('data-theme', 'dark');
-            this.themeToggle.textContent = '☀️';
+            this.themeToggle.textContent = '🎁';
             localStorage.setItem('theme', 'dark');
         } else {
             html.removeAttribute('data-theme');
-            this.themeToggle.textContent = '🎄';
+            this.themeToggle.textContent = '❄️';
             localStorage.setItem('theme', 'light');
         }
     }
