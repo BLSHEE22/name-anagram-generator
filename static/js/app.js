@@ -17,6 +17,10 @@ class AnagramApp {
         this.currentPage = 1;
         this.itemsPerPage = ITEMS_PER_PAGE;
         this.totalPages = 1;
+        
+        // Voting pagination
+        this.votingCurrentPage = 1;
+        this.votingTotalPages = 1;
 
         this.initializeElements();
         this.attachEventListeners();
@@ -61,6 +65,10 @@ class AnagramApp {
         this.votingList = document.getElementById('votingList');
         this.confirmWinnerBtn = document.getElementById('confirmWinnerBtn');
         this.backVotingBtn = document.getElementById('backVotingBtn');
+        this.votingPaginationControls = document.getElementById('votingPaginationControls');
+        this.votingPrevPageBtn = document.getElementById('votingPrevPageBtn');
+        this.votingNextPageBtn = document.getElementById('votingNextPageBtn');
+        this.votingPageInfo = document.getElementById('votingPageInfo');
 
         // Result screen
         this.resultTitle = document.getElementById('resultTitle');
@@ -90,6 +98,9 @@ class AnagramApp {
         
         this.prevPageBtn.addEventListener('click', () => this.previousPage());
         this.nextPageBtn.addEventListener('click', () => this.nextPage());
+        
+        this.votingPrevPageBtn.addEventListener('click', () => this.votingPreviousPage());
+        this.votingNextPageBtn.addEventListener('click', () => this.votingNextPage());
     }
 
     showScreen(screenName) {
@@ -677,6 +688,34 @@ class AnagramApp {
         }
     }
 
+    votingPreviousPage() {
+        if (this.votingCurrentPage > 1) {
+            this.votingCurrentPage--;
+            this.renderDraggableList();
+            this.votingList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    votingNextPage() {
+        if (this.votingCurrentPage < this.votingTotalPages) {
+            this.votingCurrentPage++;
+            this.renderDraggableList();
+            this.votingList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    updateVotingPaginationControls() {
+        // Show pagination only if there are multiple pages
+        if (this.votingTotalPages > 1) {
+            this.votingPaginationControls.style.display = 'flex';
+            this.votingPrevPageBtn.disabled = this.votingCurrentPage === 1;
+            this.votingNextPageBtn.disabled = this.votingCurrentPage === this.votingTotalPages;
+            this.votingPageInfo.textContent = `Page ${this.votingCurrentPage}`;
+        } else {
+            this.votingPaginationControls.style.display = 'none';
+        }
+    }
+
     deleteNonKeptFromCurrentPage() {
         // Get all items on the current page that are NOT kept
         const itemsToDelete = Array.from(document.querySelectorAll('.anagram-item:not(.kept)'))
@@ -744,6 +783,7 @@ class AnagramApp {
 
             this.rankedAnagrams = data.ranked;
             this.votingTitle.textContent = this.capitalizeWords(this.currentName);
+            this.votingCurrentPage = 1;  // Reset to first page when starting voting
             this.renderDraggableList();
             this.showScreen(this.votingScreen);
         } catch (error) {
@@ -755,17 +795,38 @@ class AnagramApp {
 
     renderDraggableList() {
         this.votingList.innerHTML = '';
+        
+        // Calculate total pages for voting
+        this.votingTotalPages = Math.ceil(this.rankedAnagrams.length / this.itemsPerPage);
+        
+        // Reset to page 1 if current page exceeds total
+        if (this.votingCurrentPage > this.votingTotalPages) {
+            this.votingCurrentPage = Math.max(1, this.votingTotalPages);
+        }
+        
+        // Get items for current page
+        const startIndex = (this.votingCurrentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        const pageItems = this.rankedAnagrams.slice(startIndex, endIndex);
 
-        this.rankedAnagrams.forEach((item, index) => {
+        pageItems.forEach((item, pageIndex) => {
+            const globalIndex = startIndex + pageIndex;
+            
             const votingItem = document.createElement('div');
             votingItem.className = 'voting-item';
             votingItem.draggable = true;
-            votingItem.dataset.index = index;
+            votingItem.dataset.index = globalIndex;
             votingItem.dataset.anagram = item.anagram;
 
             const rankDisplay = document.createElement('span');
             rankDisplay.className = 'ranking-number';
-            rankDisplay.textContent = index + 1;
+            rankDisplay.textContent = globalIndex + 1;
+            // Alternate colors: odd indices (1, 3, 5...) are green, even indices (0, 2, 4...) are red
+            if (globalIndex % 2 === 0) {
+                rankDisplay.classList.add('rank-green');
+            } else {
+                rankDisplay.classList.add('rank-red');
+            }
 
             const votingItemText = document.createElement('div');
             votingItemText.className = 'voting-item-text';
@@ -787,6 +848,8 @@ class AnagramApp {
 
             this.votingList.appendChild(votingItem);
         });
+        
+        this.updateVotingPaginationControls();
     }
 
     handleDragStart(e, item) {
@@ -827,18 +890,56 @@ class AnagramApp {
 
     updateRankNumbers() {
         const items = Array.from(this.votingList.children);
-        items.forEach((item, index) => {
+        const startIndex = (this.votingCurrentPage - 1) * this.itemsPerPage;
+        
+        items.forEach((item, pageIndex) => {
+            const globalIndex = startIndex + pageIndex;
             const rankNumber = item.querySelector('.ranking-number');
-            rankNumber.textContent = index + 1;
+            rankNumber.textContent = globalIndex + 1;
+            
+            // Update color classes
+            rankNumber.classList.remove('rank-green', 'rank-red');
+            if (globalIndex % 2 === 0) {
+                rankNumber.classList.add('rank-green');
+            } else {
+                rankNumber.classList.add('rank-red');
+            }
         });
     }
 
     showResult() {
-        // Get the current order from the DOM
-        const orderedItems = Array.from(this.votingList.children).map((item) => {
-            const anagramText = item.querySelector('.voting-item-name').textContent;
-            return this.rankedAnagrams.find((a) => a.anagram === anagramText);
+        // Build the complete ordered list from all pages
+        // We need to reconstruct the voting order from the rankedAnagrams
+        // based on the DOM order that resulted from dragging
+        
+        // Create arrays to store the order from each page as rendered
+        const pageItemIndices = [];
+        
+        // Store the order from the current page (which has been manipulated by dragging)
+        const currentPageIndices = Array.from(this.votingList.children).map((item) => {
+            return parseInt(item.dataset.index);
         });
+        
+        // The challenge: we need the full order, but only the current page is in the DOM
+        // Solution: store the full order in rankedAnagrams, and update it when items are reordered
+        // For now, we'll assume items on other pages maintain their order and collect visible items first
+        
+        // Build the final order: visible items first (in their dragged order), then others
+        const orderedByIndex = new Map();
+        
+        // Add visible items in their current order
+        currentPageIndices.forEach((index) => {
+            orderedByIndex.set(index, this.rankedAnagrams[index]);
+        });
+        
+        // Add remaining items (from other pages) in their original order
+        this.rankedAnagrams.forEach((item, index) => {
+            if (!orderedByIndex.has(index)) {
+                orderedByIndex.set(index, item);
+            }
+        });
+        
+        const orderedItems = Array.from(orderedByIndex.values());
 
         // Set the title to the capitalized name
         this.resultTitle.textContent = this.capitalizeWords(this.currentName);

@@ -818,6 +818,44 @@ html[data-theme="dark"] .pagination-controls {
     display: none;
 }
 
+/* Voting Pagination Controls */
+.voting-pagination-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+}
+
+html[data-theme="dark"] .voting-pagination-controls {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.voting-pagination-controls button {
+    min-width: 50px;
+}
+
+.voting-page-info {
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 100px;
+    text-align: center;
+}
+
+#votingPrevPageBtn:hover:not(:disabled) {
+    transform: translateX(-3px);
+    color: var(--primary-color);
+}
+
+#votingNextPageBtn:hover:not(:disabled) {
+    transform: translateX(3px);
+    color: var(--primary-color);
+}
+
 /* Voting Container */
 .voting-container {
     background: var(--card-bg);
@@ -1001,6 +1039,26 @@ html[data-theme="dark"] .voting-item-checkbox {
 .draggable-list .ranking-number {
     margin-right: 0;
     margin-left: auto;
+}
+
+.ranking-number.rank-green {
+    background: var(--primary-color);
+    color: white;
+}
+
+html[data-theme="dark"] .ranking-number.rank-green {
+    background: var(--primary-color);
+    color: white;
+}
+
+.ranking-number.rank-red {
+    background: var(--secondary-color);
+    color: white;
+}
+
+html[data-theme="dark"] .ranking-number.rank-red {
+    background: var(--secondary-color);
+    color: white;
 }
 
 .ranked-result-list {
