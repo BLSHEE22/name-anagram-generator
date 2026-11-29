@@ -190,6 +190,9 @@ def process_anagrams_streaming(name, max_anagrams=100):
         if anagram_count >= max_anagrams:
             break
 
+        # Yield a marker indicating we're starting to search this word length
+        yield (None, first_word_length)
+
         # Generate anagrams
         try:
             top_anagrams = generate_top_anagrams(
@@ -232,8 +235,8 @@ def process_anagrams_streaming(name, max_anagrams=100):
                 if validate(name, a):
                     all_anagrams.append(frozenset([b.lower() for b in a.split()]))
                     top_anagrams_formatted.append(a)
-                    # Yield anagrams as they are found
-                    yield a
+                    # Yield anagrams as they are found with current search length
+                    yield (a, first_word_length)
                     anagram_count += 1
                     # Stop if we've reached max anagrams
                     if anagram_count >= max_anagrams:
@@ -271,8 +274,15 @@ def generate_anagrams_stream():
             # Collect anagrams as they are streamed, grouped by word length
             anagrams_list = []
             progress_by_length = {}  # Track count by longest word length
+            current_search_length = None  # Track the current max word length being searched
             
-            for anagram in process_anagrams_streaming(name):
+            for anagram, search_length in process_anagrams_streaming(name):
+                # Handle search length marker (None anagram means new search length)
+                if anagram is None:
+                    current_search_length = search_length
+                    yield f"data: {json.dumps({'type': 'search_length', 'current_length': current_search_length})}\n\n"
+                    continue
+                
                 anagrams_list.append(anagram)
                 
                 # Calculate longest word length in this anagram

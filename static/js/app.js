@@ -57,6 +57,7 @@ class AnagramApp {
         this.pageInfo = document.getElementById('pageInfo');
 
         // Voting screen
+        this.votingTitle = document.getElementById('votingTitle');
         this.votingList = document.getElementById('votingList');
         this.confirmWinnerBtn = document.getElementById('confirmWinnerBtn');
         this.backVotingBtn = document.getElementById('backVotingBtn');
@@ -193,10 +194,14 @@ class AnagramApp {
                                 this.statusText.textContent = 'Search in progress...';
                                 this.statusIndicator.classList.remove('complete');
                                 this.statusIndicator.classList.add('active');
+                            } else if (message.type === 'search_length') {
+                                // Update when the search moves to a new word length
+                                this.statusText.textContent = `Searching for ${message.current_length}-letter words...`;
                             } else if (message.type === 'progress') {
                                 // Progress update with count by length
                                 this.totalCount.textContent = message.total;
                                 this.progressByLength = message.by_length;
+                                
                                 this.updateProgressDisplay();
                             } else if (message.type === 'anagram') {
                                 // New anagram found (before scoring)
@@ -322,14 +327,17 @@ class AnagramApp {
             const x = margin.left + (index * barWidth) + (padding / 2);
             const y = margin.top + plotHeight - barHeight;
             
+            // Alternate between red and green (Christmas style)
+            const barChristmasColor = index % 2 === 0 ? '#dc2626' : '#16a34a';
+            
             // Draw bar
             const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
             bar.setAttribute('x', x);
             bar.setAttribute('y', y);
             bar.setAttribute('width', actualBarWidth);
             bar.setAttribute('height', barHeight);
-            bar.setAttribute('fill', barColor);
-            bar.setAttribute('opacity', '0.8');
+            bar.setAttribute('fill', barChristmasColor);
+            bar.setAttribute('opacity', '0.85');
             bar.setAttribute('class', 'chart-bar');
             this.progressChart.appendChild(bar);
             
@@ -731,6 +739,7 @@ class AnagramApp {
             }
 
             this.rankedAnagrams = data.ranked;
+            this.votingTitle.textContent = this.capitalizeWords(this.currentName);
             this.renderDraggableList();
             this.showScreen(this.votingScreen);
         } catch (error) {

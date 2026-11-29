@@ -339,10 +339,21 @@ html[data-theme="dark"] .progress-card {
     text-align: center;
     margin: 12px 0;
     padding: 12px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(90deg, #dc2626 0%, #16a34a 25%, #dc2626 50%, #16a34a 75%, #dc2626 100%);
+    background-size: 200% 100%;
     border-radius: var(--radius);
     color: white;
     flex-shrink: 0;
+    animation: lavaLamp 6s linear infinite;
+}
+
+@keyframes lavaLamp {
+    0% {
+        background-position: 0% 0%;
+    }
+    100% {
+        background-position: 100% 0%;
+    }
 }
 
 .count-number {
