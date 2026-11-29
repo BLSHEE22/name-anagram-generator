@@ -967,6 +967,7 @@ class AnagramApp {
     toggleTheme() {
         const html = document.documentElement;
         const currentTheme = html.getAttribute('data-theme');
+        // null or missing attribute = light mode, 'dark' = dark mode
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         this.setTheme(newTheme);
     }
