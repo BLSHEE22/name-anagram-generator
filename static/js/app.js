@@ -373,7 +373,7 @@ class AnagramApp {
         // Find max score for gradient calculation
         const maxScore = Math.max(...activeItems.map(a => typeof a === 'object' ? a.score : 0), 0);
         
-        // Create array with indices and sort: kept items first (by score descending), then others (by score descending)
+        // Create array with indices and sort by score (descending)
         const sortedItems = activeItems
             .map((item, activeIndex) => {
                 const originalIndex = this.allAnagrams.indexOf(item);
@@ -384,24 +384,17 @@ class AnagramApp {
                     item
                 };
             })
-            .sort((a, b) => {
-                // Kept items come first
-                if (a.isKept !== b.isKept) {
-                    return b.isKept ? 1 : -1;
-                }
-                // Within kept and not-kept, sort by score descending
-                return b.score - a.score;
-            });
+            .sort((a, b) => b.score - a.score); // Sort by score descending
         
-        // Get items for current page, but always show at least 10 rows
+        // Get items for current page
         const startIndex = (this.currentPage - 1) * this.itemsPerPage;
         const endIndex = startIndex + this.itemsPerPage;
         let pageItems = sortedItems.slice(startIndex, endIndex);
         
-        // If this is the last page and we have fewer than 10 items,
-        // try to fill the page with items from the next logical set
+        // If this is the last page and we have fewer items,
+        // maintain the page height with CSS
         if (pageItems.length < this.itemsPerPage && this.currentPage === this.totalPages && sortedItems.length > 0) {
-            // This is the last page with fewer than 10 items - keep what we have
+            // This is the last page with fewer items - keep what we have
             // but maintain the page height with CSS
         }
         
@@ -542,6 +535,9 @@ class AnagramApp {
 
     previousPage() {
         if (this.currentPage > 1) {
+            // Auto-delete non-kept anagrams from current page before moving
+            this.deleteNonKeptFromCurrentPage();
+            
             this.currentPage--;
             this.renderAnagramList();
             // Scroll to top of list
@@ -551,6 +547,9 @@ class AnagramApp {
 
     nextPage() {
         if (this.currentPage < this.totalPages) {
+            // Auto-delete non-kept anagrams from current page before moving
+            this.deleteNonKeptFromCurrentPage();
+            
             this.currentPage++;
             this.renderAnagramList();
             // Scroll to top of list
@@ -558,15 +557,30 @@ class AnagramApp {
         }
     }
 
-    async proceedToRanking() {
-        // Get only kept anagrams using their stored index
-        const selectedItems = Array.from(document.querySelectorAll('.anagram-item.kept'))
+    deleteNonKeptFromCurrentPage() {
+        // Get all items on the current page that are NOT kept
+        const itemsToDelete = Array.from(document.querySelectorAll('.anagram-item:not(.kept)'))
             .map((el) => {
                 // Extract the original index from the element ID
                 const indexMatch = el.id.match(/anagram-(\d+)/);
-                const index = indexMatch ? parseInt(indexMatch[1]) : -1;
-                return this.allAnagrams[index];
+                return indexMatch ? parseInt(indexMatch[1]) : -1;
             })
+            .filter(index => index !== -1);
+
+        // Mark all non-kept items as deleted
+        itemsToDelete.forEach((index) => {
+            const item = this.allAnagrams[index];
+            if (item) {
+                this.allAnagrams[index] = { ...item, deleted: true };
+            }
+        });
+    }
+
+    async proceedToRanking() {
+        // Get ALL kept anagrams from the entire list (including all pages)
+        // We use this.keptAnagrams set which tracks kept items by their original index
+        const selectedItems = Array.from(this.keptAnagrams)
+            .map(index => this.allAnagrams[index])
             .filter(item => item !== undefined && !item.deleted);
 
         if (selectedItems.length === 0) {

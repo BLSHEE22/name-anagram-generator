@@ -24,7 +24,7 @@ MIN_ANAGRAMS = 100
 
 
 # stop group search once MIN_ANAGRAMS results are found
-STOP_GROUP_AFTER_MIN_FOUND = True
+STOP_GROUP_AFTER_MIN_FOUND = False
 
 
 # number of non-empty groups found before stopping entire search
