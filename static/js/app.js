@@ -42,7 +42,7 @@ class AnagramApp {
         this.statusIndicator = document.getElementById('statusIndicator');
         this.statusText = document.getElementById('statusText');
         this.totalCount = document.getElementById('totalCount');
-        this.progressList = document.getElementById('progressList');
+        this.progressChart = document.getElementById('progressChart');
         this.stopSearchBtn = document.getElementById('stopSearchBtn');
         this.loadingScreenTitle = document.getElementById('loadingScreenTitle');
 
@@ -121,7 +121,7 @@ class AnagramApp {
         
         // Reset loading screen UI to clear stale data
         this.totalCount.textContent = '0';
-        this.progressList.innerHTML = '';
+        this.progressChart.innerHTML = '';
         this.statusText.textContent = 'Search in progress...';
         this.statusIndicator.classList.remove('complete');
         this.statusIndicator.classList.add('active');
@@ -189,7 +189,7 @@ class AnagramApp {
                                 this.progressByLength = {};
                                 // Reset UI elements to clear stale data
                                 this.totalCount.textContent = '0';
-                                this.progressList.innerHTML = '';
+                                this.progressChart.innerHTML = '';
                                 this.statusText.textContent = 'Search in progress...';
                                 this.statusIndicator.classList.remove('complete');
                                 this.statusIndicator.classList.add('active');
@@ -247,23 +247,135 @@ class AnagramApp {
     }
 
     updateProgressDisplay() {
-        this.progressList.innerHTML = '';
-        
         // Sort by longest word length (descending)
         const sortedLengths = Object.keys(this.progressByLength)
             .map(Number)
             .sort((a, b) => b - a);
         
-        for (const length of sortedLengths) {
-            const count = this.progressByLength[length];
-            const item = document.createElement('div');
-            item.className = 'progress-item';
-            item.innerHTML = `
-                <span class="progress-label">${length} letters</span>
-                <span class="progress-count">${count}</span>
-            `;
-            this.progressList.appendChild(item);
+        // Clear the chart
+        this.progressChart.innerHTML = '';
+        
+        if (sortedLengths.length === 0) {
+            return;
         }
+        
+        // Always use single column layout - no split view
+        const numLengths = sortedLengths.length;
+        
+        // Chart dimensions - single column only
+        const baseChartWidth = 400;
+        const baseChartHeight = 180;
+        const chartWidth = baseChartWidth;
+        const chartHeight = baseChartHeight;
+        
+        const margin = { top: 25, right: 15, bottom: 50, left: 35 };
+        const plotWidth = chartWidth - margin.left - margin.right;
+        const plotHeight = chartHeight - margin.top - margin.bottom;
+        
+        // Calculate max count for scaling
+        const maxCount = Math.max(...sortedLengths.map(len => this.progressByLength[len]));
+        
+        const barWidth = plotWidth / numLengths;
+        const padding = barWidth * 0.15;
+        const actualBarWidth = barWidth - padding;
+        
+        // Update viewBox for dynamic chart dimensions
+        this.progressChart.setAttribute('viewBox', `0 0 ${chartWidth} ${chartHeight}`);
+        
+        // Add background
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bg.setAttribute('width', chartWidth);
+        bg.setAttribute('height', chartHeight);
+        bg.setAttribute('fill', 'rgba(0,0,0,0.02)');
+        this.progressChart.appendChild(bg);
+        
+        // Get theme colors
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const barColor = '#22c55e';
+        const textColor = isDark ? '#ffffff' : '#1a1a1a';
+        const secondaryColor = isDark ? '#888888' : '#666666';
+        
+        // Add Y-axis line
+        const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        yAxis.setAttribute('x1', margin.left);
+        yAxis.setAttribute('y1', margin.top);
+        yAxis.setAttribute('x2', margin.left);
+        yAxis.setAttribute('y2', margin.top + plotHeight);
+        yAxis.setAttribute('stroke', 'var(--text-secondary)');
+        yAxis.setAttribute('stroke-width', '2');
+        this.progressChart.appendChild(yAxis);
+        
+        // Add X-axis line
+        const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        xAxis.setAttribute('x1', margin.left);
+        xAxis.setAttribute('y1', margin.top + plotHeight);
+        xAxis.setAttribute('x2', margin.left + plotWidth);
+        xAxis.setAttribute('y2', margin.top + plotHeight);
+        xAxis.setAttribute('stroke', 'var(--text-secondary)');
+        xAxis.setAttribute('stroke-width', '2');
+        this.progressChart.appendChild(xAxis);
+        
+        // Draw bars
+        sortedLengths.forEach((length, index) => {
+            const count = this.progressByLength[length];
+            const barHeight = (count / maxCount) * plotHeight;
+            const x = margin.left + (index * barWidth) + (padding / 2);
+            const y = margin.top + plotHeight - barHeight;
+            
+            // Draw bar
+            const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            bar.setAttribute('x', x);
+            bar.setAttribute('y', y);
+            bar.setAttribute('width', actualBarWidth);
+            bar.setAttribute('height', barHeight);
+            bar.setAttribute('fill', barColor);
+            bar.setAttribute('opacity', '0.8');
+            bar.setAttribute('class', 'chart-bar');
+            this.progressChart.appendChild(bar);
+            
+            // Add count label on top of bar - positioned with enough space
+            const countLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            countLabel.setAttribute('x', x + actualBarWidth / 2);
+            countLabel.setAttribute('y', Math.max(y - 5, 10)); // Ensure it's always at least 10px from top
+            countLabel.setAttribute('text-anchor', 'middle');
+            countLabel.setAttribute('fill', textColor);
+            countLabel.setAttribute('font-size', '10');
+            countLabel.setAttribute('font-weight', '600');
+            countLabel.setAttribute('dominant-baseline', 'middle');
+            countLabel.textContent = count;
+            this.progressChart.appendChild(countLabel);
+            
+            // Add X-axis label (letter length) - positioned lower to avoid clash
+            const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            xLabel.setAttribute('x', x + actualBarWidth / 2);
+            xLabel.setAttribute('y', margin.top + plotHeight + 18);
+            xLabel.setAttribute('text-anchor', 'middle');
+            xLabel.setAttribute('fill', textColor);
+            xLabel.setAttribute('font-size', '10');
+            xLabel.textContent = length;
+            this.progressChart.appendChild(xLabel);
+        });
+        
+        // Add Y-axis label
+        const yAxisLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        yAxisLabel.setAttribute('x', 12);
+        yAxisLabel.setAttribute('y', margin.top + plotHeight / 2);
+        yAxisLabel.setAttribute('text-anchor', 'middle');
+        yAxisLabel.setAttribute('fill', secondaryColor);
+        yAxisLabel.setAttribute('font-size', '9');
+        yAxisLabel.setAttribute('transform', `rotate(-90, 12, ${margin.top + plotHeight / 2})`);
+        yAxisLabel.textContent = 'Count';
+        this.progressChart.appendChild(yAxisLabel);
+        
+        // Add X-axis label - positioned at very bottom with more space
+        const xAxisLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xAxisLabel.setAttribute('x', margin.left + plotWidth / 2);
+        xAxisLabel.setAttribute('y', chartHeight - 2);
+        xAxisLabel.setAttribute('text-anchor', 'middle');
+        xAxisLabel.setAttribute('fill', secondaryColor);
+        xAxisLabel.setAttribute('font-size', '9');
+        xAxisLabel.textContent = 'Longest Word Length (Letters)';
+        this.progressChart.appendChild(xAxisLabel);
     }
 
     stopSearch() {
@@ -438,13 +550,7 @@ class AnagramApp {
             keepBtn.textContent = this.keptAnagrams.has(originalIndex) ? '♥ Kept' : '♡ Keep';
             keepBtn.addEventListener('click', () => this.toggleKeep(originalIndex, element, keepBtn));
 
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'btn-delete';
-            deleteBtn.textContent = '✕ Delete';
-            deleteBtn.addEventListener('click', () => this.toggleDelete(originalIndex, element));
-
             actionsDiv.appendChild(keepBtn);
-            actionsDiv.appendChild(deleteBtn);
 
             element.appendChild(textDiv);
             element.appendChild(actionsDiv);
@@ -527,7 +633,9 @@ class AnagramApp {
             this.paginationControls.style.display = 'flex';
             this.prevPageBtn.disabled = this.currentPage === 1;
             this.nextPageBtn.disabled = this.currentPage === this.totalPages;
-            this.pageInfo.textContent = `${this.currentPage} of ${this.totalPages}`;
+            // Hide next button on final page
+            this.nextPageBtn.style.display = this.nextPageBtn.disabled ? 'none' : 'block';
+            this.pageInfo.textContent = `Round ${this.currentPage}`;
         } else {
             this.paginationControls.style.display = 'none';
         }
