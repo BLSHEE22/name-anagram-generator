@@ -43,6 +43,29 @@ def validate(name, anagram):
     return sorted_a == sorted_name
 
 
+def apply_intelligent_casing(word, original_name):
+    """
+    Apply intelligent casing to a word based on original name pattern.
+    
+    Strategy:
+    1. Check if this word appears in the original name (case-insensitive)
+    2. If found, use that word's exact casing from the original name
+    3. Otherwise, use title case (capitalize first letter only)
+    
+    This preserves proper nouns like "McCaffrey", "McDonald", "III", etc.
+    """
+    # Build a case-sensitive lookup of words from original name (lowercase as key)
+    original_words = original_name.split()
+    for orig_word in original_words:
+        if orig_word.lower() == word.lower():
+            # Found this word in the original name, use its exact casing
+            return orig_word
+    
+    # Word not found in original, use title case
+    # Only capitalize the first letter, leave the rest as-is to preserve structure
+    return word[0].upper() + word[1:].lower() if word else word
+
+
 def process_anagrams(name):
     """Generate top anagrams for a given name"""
     all_anagrams = []
@@ -90,7 +113,7 @@ def process_anagrams(name):
         if all("[" not in a for a in top_anagrams) and top_anagrams:
             top_anagrams_condensed = [
                 frozenset(
-                    w.upper() if w in ALL_CAPS_WORDS else w.title() for w in c
+                    w.upper() if w in ALL_CAPS_WORDS else apply_intelligent_casing(w, name) for w in c
                 )
                 for c in {
                     frozenset(b.split())
@@ -221,7 +244,7 @@ def process_anagrams_streaming(name, max_anagrams=10000):
         if all("[" not in a for a in top_anagrams) and top_anagrams:
             top_anagrams_condensed = [
                 frozenset(
-                    w.upper() if w in ALL_CAPS_WORDS else w.title() for w in c
+                    w.upper() if w in ALL_CAPS_WORDS else apply_intelligent_casing(w, name) for w in c
                 )
                 for c in {
                     frozenset(b.split())

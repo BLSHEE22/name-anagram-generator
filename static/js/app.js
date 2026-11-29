@@ -111,10 +111,8 @@ class AnagramApp {
     }
 
     capitalizeWords(str) {
-        return str.split(' ').map(word => {
-            if (word.length === 0) return word;
-            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-        }).join(' ');
+        // Return the string as-is to preserve original casing
+        return str;
     }
 
     async handleInputSubmit() {
