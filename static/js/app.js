@@ -783,7 +783,6 @@ class AnagramApp {
 
             this.rankedAnagrams = data.ranked;
             this.votingTitle.textContent = this.capitalizeWords(this.currentName);
-            this.votingCurrentPage = 1;  // Reset to first page when starting voting
             this.renderDraggableList();
             this.showScreen(this.votingScreen);
         } catch (error) {
@@ -795,34 +794,20 @@ class AnagramApp {
 
     renderDraggableList() {
         this.votingList.innerHTML = '';
-        
-        // Calculate total pages for voting
-        this.votingTotalPages = Math.ceil(this.rankedAnagrams.length / this.itemsPerPage);
-        
-        // Reset to page 1 if current page exceeds total
-        if (this.votingCurrentPage > this.votingTotalPages) {
-            this.votingCurrentPage = Math.max(1, this.votingTotalPages);
-        }
-        
-        // Get items for current page
-        const startIndex = (this.votingCurrentPage - 1) * this.itemsPerPage;
-        const endIndex = startIndex + this.itemsPerPage;
-        const pageItems = this.rankedAnagrams.slice(startIndex, endIndex);
 
-        pageItems.forEach((item, pageIndex) => {
-            const globalIndex = startIndex + pageIndex;
-            
+        // Show all ranked anagrams without pagination
+        this.rankedAnagrams.forEach((item, index) => {
             const votingItem = document.createElement('div');
             votingItem.className = 'voting-item';
             votingItem.draggable = true;
-            votingItem.dataset.index = globalIndex;
+            votingItem.dataset.index = index;
             votingItem.dataset.anagram = item.anagram;
 
             const rankDisplay = document.createElement('span');
             rankDisplay.className = 'ranking-number';
-            rankDisplay.textContent = globalIndex + 1;
+            rankDisplay.textContent = index + 1;
             // Alternate colors: odd indices (1, 3, 5...) are green, even indices (0, 2, 4...) are red
-            if (globalIndex % 2 === 0) {
+            if (index % 2 === 0) {
                 rankDisplay.classList.add('rank-green');
             } else {
                 rankDisplay.classList.add('rank-red');
@@ -849,7 +834,8 @@ class AnagramApp {
             this.votingList.appendChild(votingItem);
         });
         
-        this.updateVotingPaginationControls();
+        // Hide voting pagination controls since we're showing all items
+        this.votingPaginationControls.style.display = 'none';
     }
 
     handleDragStart(e, item) {
@@ -890,16 +876,14 @@ class AnagramApp {
 
     updateRankNumbers() {
         const items = Array.from(this.votingList.children);
-        const startIndex = (this.votingCurrentPage - 1) * this.itemsPerPage;
         
-        items.forEach((item, pageIndex) => {
-            const globalIndex = startIndex + pageIndex;
+        items.forEach((item, index) => {
             const rankNumber = item.querySelector('.ranking-number');
-            rankNumber.textContent = globalIndex + 1;
+            rankNumber.textContent = index + 1;
             
             // Update color classes
             rankNumber.classList.remove('rank-green', 'rank-red');
-            if (globalIndex % 2 === 0) {
+            if (index % 2 === 0) {
                 rankNumber.classList.add('rank-green');
             } else {
                 rankNumber.classList.add('rank-red');
@@ -908,38 +892,11 @@ class AnagramApp {
     }
 
     showResult() {
-        // Build the complete ordered list from all pages
-        // We need to reconstruct the voting order from the rankedAnagrams
-        // based on the DOM order that resulted from dragging
-        
-        // Create arrays to store the order from each page as rendered
-        const pageItemIndices = [];
-        
-        // Store the order from the current page (which has been manipulated by dragging)
-        const currentPageIndices = Array.from(this.votingList.children).map((item) => {
-            return parseInt(item.dataset.index);
+        // Get all items in their current dragged order from the voting list
+        const orderedItems = Array.from(this.votingList.children).map((item) => {
+            const anagramText = item.querySelector('.voting-item-name').textContent;
+            return this.rankedAnagrams.find((a) => a.anagram === anagramText);
         });
-        
-        // The challenge: we need the full order, but only the current page is in the DOM
-        // Solution: store the full order in rankedAnagrams, and update it when items are reordered
-        // For now, we'll assume items on other pages maintain their order and collect visible items first
-        
-        // Build the final order: visible items first (in their dragged order), then others
-        const orderedByIndex = new Map();
-        
-        // Add visible items in their current order
-        currentPageIndices.forEach((index) => {
-            orderedByIndex.set(index, this.rankedAnagrams[index]);
-        });
-        
-        // Add remaining items (from other pages) in their original order
-        this.rankedAnagrams.forEach((item, index) => {
-            if (!orderedByIndex.has(index)) {
-                orderedByIndex.set(index, item);
-            }
-        });
-        
-        const orderedItems = Array.from(orderedByIndex.values());
 
         // Set the title to the capitalized name
         this.resultTitle.textContent = this.capitalizeWords(this.currentName);

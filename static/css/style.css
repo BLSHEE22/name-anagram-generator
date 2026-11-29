@@ -865,6 +865,9 @@ html[data-theme="dark"] .voting-pagination-controls {
     max-width: 600px;
     width: 100%;
     transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
 }
 
 .voting-container h2 {
@@ -872,18 +875,21 @@ html[data-theme="dark"] .voting-pagination-controls {
     font-size: 1.6rem;
     margin-bottom: 8px;
     text-align: center;
+    flex-shrink: 0;
 }
 
 .voting-subtitle {
     color: var(--text-secondary);
     text-align: center;
     margin-bottom: 20px;
+    flex-shrink: 0;
 }
 
 .voting-list {
+    flex: 1;
+    overflow-y: auto;
     margin-bottom: 20px;
-    max-height: none;
-    overflow-y: visible;
+    padding-right: 8px;
 }
 
 .voting-item {
@@ -972,6 +978,8 @@ html[data-theme="dark"] .voting-item-checkbox {
 .voting-actions {
     display: flex;
     gap: 15px;
+    flex-shrink: 0;
+    margin-top: auto;
 }
 
 .voting-actions .btn {
