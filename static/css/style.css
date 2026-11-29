@@ -1071,9 +1071,6 @@ html[data-theme="dark"] .ranking-number.rank-red {
 
 .ranked-result-list {
     text-align: left;
-    margin: 20px 0;
-    max-height: none;
-    overflow-y: visible;
 }
 
 .ranked-result-item {
@@ -1135,12 +1132,16 @@ html[data-theme="dark"] .ranked-result-item:nth-child(even) {
     width: 100%;
     color: var(--text-primary);
     transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
 }
 
 .result-card h2 {
     font-size: 1.75rem;
     margin-bottom: 8px;
     color: var(--text-primary);
+    flex-shrink: 0;
 }
 
 .original-name {
@@ -1148,6 +1149,20 @@ html[data-theme="dark"] .ranked-result-item:nth-child(even) {
     font-size: 0.95rem;
     margin-bottom: 20px;
     font-style: italic;
+    flex-shrink: 0;
+}
+
+.ranked-result-list {
+    flex: 1;
+    overflow-y: auto;
+    text-align: left;
+    margin: 20px 0;
+    padding-right: 8px;
+}
+
+.result-card #restartBtn {
+    flex-shrink: 0;
+    margin-top: auto;
 }
 
 .winning-anagram-container {
