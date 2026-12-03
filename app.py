@@ -350,7 +350,7 @@ def generate_anagrams_stream():
 
 @app.route("/api/rank-anagrams", methods=["POST"])
 def rank_anagrams():
-    """Rank anagrams by score"""
+    """Rank anagrams using their existing scores"""
     try:
         data = request.json
         name = data.get("name", "").strip()
@@ -361,24 +361,28 @@ def rank_anagrams():
 
         logger.info(f"Ranking {len(anagrams_data)} anagrams for: {name}")
 
-        # Extract anagram texts (they might be objects or strings)
-        anagrams = [a["anagram"] if isinstance(a, dict) else a for a in anagrams_data]
-
-        # Score the anagrams
-        scored_anagrams = finalize_scores(
-            name,
-            anagrams,
-            model,
-            tokenizer,
-        )
+        # Extract anagram objects with scores
+        ranked_anagrams = []
+        for item in anagrams_data:
+            if isinstance(item, dict):
+                ranked_anagrams.append({
+                    "anagram": item.get("anagram", ""),
+                    "score": item.get("score", 0)
+                })
+            else:
+                # If it's just a string, include it without a score
+                ranked_anagrams.append({
+                    "anagram": item,
+                    "score": 0
+                })
         
-        # Sort by score
-        ranked = sorted(scored_anagrams, key=lambda x: x[1], reverse=True)[
-            : min(100, len(anagrams))
+        # Sort by existing score
+        ranked = sorted(ranked_anagrams, key=lambda x: x.get("score", 0), reverse=True)[
+            : min(100, len(ranked_anagrams))
         ]
 
         # Format response
-        result = [{"anagram": a[0], "score": round(a[1], 2)} for a in ranked]
+        result = [{"anagram": a["anagram"], "score": a["score"]} for a in ranked]
 
         return jsonify({"ranked": result})
 
