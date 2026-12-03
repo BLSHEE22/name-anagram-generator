@@ -568,7 +568,13 @@ class AnagramApp {
             keepBtn.textContent = this.keptAnagrams.has(originalIndex) ? '♥ Kept' : '♡ Keep';
             keepBtn.addEventListener('click', () => this.toggleKeep(originalIndex, element, keepBtn));
 
+            const reorderBtn = document.createElement('button');
+            reorderBtn.className = 'btn-reorder';
+            reorderBtn.textContent = '🔀';
+            reorderBtn.addEventListener('click', () => this.reorderAnagram(anagramSpan, originalIndex));
+
             actionsDiv.appendChild(keepBtn);
+            actionsDiv.appendChild(reorderBtn);
 
             element.appendChild(textDiv);
             element.appendChild(actionsDiv);
@@ -615,6 +621,49 @@ class AnagramApp {
             button.textContent = '♥ Kept';
         }
         this.renderAnagramList();
+    }
+
+    reorderAnagram(anagramSpan, index) {
+        // Get the current anagram text
+        const currentText = anagramSpan.textContent;
+        
+        // Split the anagram into words
+        const words = currentText.split(' ').filter(word => word.length > 0);
+        
+        // If there's only one word, there's nothing to shuffle
+        if (words.length <= 1) {
+            return;
+        }
+        
+        // Keep shuffling until we get a different arrangement
+        let shuffledText = currentText;
+        while (shuffledText === currentText) {
+            // Create a copy to shuffle
+            const wordsCopy = [...words];
+            
+            // Shuffle the words using Fisher-Yates algorithm
+            for (let i = wordsCopy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [wordsCopy[i], wordsCopy[j]] = [wordsCopy[j], wordsCopy[i]];
+            }
+            
+            shuffledText = wordsCopy.join(' ');
+        }
+        
+        // Update the displayed text
+        anagramSpan.textContent = shuffledText;
+        
+        // Update the data model so the shuffled version persists through ranking and final rounds
+        const filteredItems = this.allAnagrams.filter(item => !item.deleted);
+        if (filteredItems[index]) {
+            filteredItems[index].anagram = shuffledText;
+        }
+        
+        // Add a brief animation to indicate the change
+        anagramSpan.classList.add('reordered');
+        setTimeout(() => {
+            anagramSpan.classList.remove('reordered');
+        }, 400);
     }
 
     toggleDelete(index, element) {
