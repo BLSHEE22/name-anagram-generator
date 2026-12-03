@@ -1122,69 +1122,93 @@ html[data-theme="dark"] .voting-item-checkbox {
     margin-left: auto;
 }
 
-/* Gold for rank 1 */
-.ranking-number.rank-1 {
-    background: #fbbf24;
-    color: #333;
+/* Green for ranks 1, 3, 5, 7... (odd numbered ranks) */
+.ranking-number.rank-1,
+.ranking-number.rank-3,
+.ranked-result-item:nth-child(odd) .ranking-number.rank-neutral,
+.draggable-list .voting-item:nth-child(odd) .ranking-number.rank-neutral {
+    background: #10b981;
+    color: white;
 }
 
-html[data-theme="dark"] .ranking-number.rank-1 {
-    background: #fbbf24;
-    color: #333;
+/* Red for ranks 2, 4, 6, 8... (even numbered ranks) */
+.ranking-number.rank-2,
+.ranked-result-item:nth-child(even) .ranking-number.rank-neutral,
+.draggable-list .voting-item:nth-child(even) .ranking-number.rank-neutral {
+    background: #ef4444;
+    color: white;
 }
 
-/* Gold border for rank 1 items */
-.ranked-result-item:has(.ranking-number.rank-1) {
-    border-left-color: #fbbf24;
-}
-
-/* Silver for rank 2 */
-.ranking-number.rank-2 {
-    background: #d1d5db;
-    color: #333;
+html[data-theme="dark"] .ranking-number.rank-1,
+html[data-theme="dark"] .ranking-number.rank-3 {
+    background: #10b981;
+    color: white;
 }
 
 html[data-theme="dark"] .ranking-number.rank-2 {
-    background: #d1d5db;
-    color: #333;
-}
-
-/* Silver border for rank 2 items */
-.ranked-result-item:has(.ranking-number.rank-2) {
-    border-left-color: #d1d5db;
-}
-
-/* Bronze for rank 3 */
-.ranking-number.rank-3 {
-    background: #d97706;
+    background: #ef4444;
     color: white;
+}
+
+/* Frosted glass + crystalline effect for top 3 ranks - decreasing intensity */
+/* Rank 1: Full glow (most pronounced) */
+.ranking-number.rank-1 {
+    border: 2px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 
+        0 0 20px rgba(96, 165, 250, 0.5),
+        0 0 40px rgba(148, 163, 184, 0.3),
+        inset 0 0 15px rgba(255, 255, 255, 0.5),
+        inset 0 1px 3px rgba(255, 255, 255, 0.4);
+}
+
+/* Rank 2: Reduced glow */
+.ranking-number.rank-2 {
+    border: 2px solid rgba(226, 232, 240, 0.7);
+    box-shadow: 
+        0 0 14px rgba(96, 165, 250, 0.35),
+        0 0 28px rgba(148, 163, 184, 0.2),
+        inset 0 0 10px rgba(255, 255, 255, 0.35),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+/* Rank 3: Minimal glow */
+.ranking-number.rank-3 {
+    border: 2px solid rgba(226, 232, 240, 0.6);
+    box-shadow: 
+        0 0 10px rgba(96, 165, 250, 0.2),
+        0 0 20px rgba(148, 163, 184, 0.1),
+        inset 0 0 8px rgba(255, 255, 255, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme="dark"] .ranking-number.rank-1 {
+    border: 2px solid rgba(192, 207, 227, 0.6);
+    box-shadow: 
+        0 0 25px rgba(59, 130, 246, 0.6),
+        0 0 50px rgba(107, 114, 128, 0.4),
+        inset 0 0 20px rgba(226, 232, 240, 0.3),
+        inset 0 1px 4px rgba(226, 232, 240, 0.2);
+}
+
+html[data-theme="dark"] .ranking-number.rank-2 {
+    border: 2px solid rgba(192, 207, 227, 0.5);
+    box-shadow: 
+        0 0 18px rgba(59, 130, 246, 0.4),
+        0 0 36px rgba(107, 114, 128, 0.25),
+        inset 0 0 15px rgba(226, 232, 240, 0.2),
+        inset 0 1px 3px rgba(226, 232, 240, 0.15);
 }
 
 html[data-theme="dark"] .ranking-number.rank-3 {
-    background: #d97706;
-    color: white;
+    border: 2px solid rgba(192, 207, 227, 0.4);
+    box-shadow: 
+        0 0 12px rgba(59, 130, 246, 0.25),
+        0 0 24px rgba(107, 114, 128, 0.15),
+        inset 0 0 10px rgba(226, 232, 240, 0.15),
+        inset 0 1px 2px rgba(226, 232, 240, 0.1);
 }
 
-/* Bronze border for rank 3 items */
-.ranked-result-item:has(.ranking-number.rank-3) {
-    border-left-color: #d97706;
-}
-
-/* Neutral for ranks 4+ */
-.ranking-number.rank-neutral {
-    background: #9ca3af;
-    color: white;
-}
-
-html[data-theme="dark"] .ranking-number.rank-neutral {
-    background: #9ca3af;
-    color: white;
-}
-
-/* Gray border for rank 4+ items */
-.ranked-result-item:has(.ranking-number.rank-neutral) {
-    border-left-color: #9ca3af;
-}
+/* Icy crystalline outline/texture effect for top 3 ranks - REMOVED from rows, kept on numbers only */
 
 .ranked-result-list {
     text-align: left;
@@ -1213,7 +1237,7 @@ html[data-theme="dark"] .ranked-result-list.single-column {
     align-items: center;
     padding: 8px 12px;
     background: rgba(0, 0, 0, 0.05);
-    border-left: 4px solid;
+    border-left: 4px solid #9ca3af;
     border-radius: 8px;
     margin-bottom: 6px;
     animation: slideIn 0.3s ease-out;
@@ -1232,6 +1256,25 @@ html[data-theme="dark"] .ranked-result-list.single-column {
 html[data-theme="dark"] .ranked-result-item {
     background: var(--card-bg);
     color: #ffffff;
+}
+
+/* Medal color stripes for ranked result items */
+.ranked-result-item:has(.ranking-number.rank-1),
+.ranked-result-item:has(.ranking-number.rank-3) {
+    border-left-color: #10b981;
+}
+
+.ranked-result-item:has(.ranking-number.rank-2) {
+    border-left-color: #ef4444;
+}
+
+/* Alternating green and red for ranks 4+ (4th=red, 5th=green, 6th=red...) */
+.ranked-result-item:has(.ranking-number.rank-neutral):nth-child(odd) {
+    border-left-color: #10b981;
+}
+
+.ranked-result-item:has(.ranking-number.rank-neutral):nth-child(even) {
+    border-left-color: #ef4444;
 }
 
 /* Result Container */
@@ -1460,4 +1503,28 @@ html[data-theme="dark"] .ranked-result-item {
 
 html[data-theme="dark"] .theme-toggle {
     background: #8b7ba8;
+}
+
+/* Text morphing animation for submit button */
+@keyframes textMorphIn {
+    0% {
+        opacity: 1;
+        letter-spacing: 0;
+    }
+    50% {
+        opacity: 0;
+        letter-spacing: 2px;
+    }
+    51% {
+        opacity: 0;
+        letter-spacing: -2px;
+    }
+    100% {
+        opacity: 1;
+        letter-spacing: 0;
+    }
+}
+
+#submitBtn.morphing {
+    animation: textMorphIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
