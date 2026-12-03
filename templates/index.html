@@ -141,6 +141,11 @@
     <!-- Toast Notifications -->
     <div id="toast" class="toast"></div>
 
+    <!-- Configuration -->
+    <script>
+        window.MAX_SINGLE_COLUMN_ITEMS = {{ max_single_column_items }};
+    </script>
+
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

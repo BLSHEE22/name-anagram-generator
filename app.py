@@ -142,7 +142,7 @@ def process_anagrams(name):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", max_single_column_items=MAX_SINGLE_COLUMN_ITEMS)
 
 
 @app.route("/api/generate-anagrams", methods=["POST"])

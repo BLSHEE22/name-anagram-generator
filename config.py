@@ -42,3 +42,8 @@ ASK_USER_FOR_FAVORITE = True
 # when enabled, skips all prints except for search duration (s)
 JUST_MEASURING_SEARCH_DURATION = False
 
+
+# UI: maximum number of items to show in single column layout
+# if anagram count exceeds this, multiple columns will be used instead
+MAX_SINGLE_COLUMN_ITEMS = 9
+
