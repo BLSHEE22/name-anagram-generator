@@ -654,25 +654,19 @@ html[data-theme="dark"] .card {
 }
 
 .anagrams-list {
-    max-height: none;
-    overflow-y: visible;
+    max-height: 450px;
+    overflow-x: auto;
+    overflow-y: hidden;
     margin-bottom: 20px;
     border-radius: 12px;
     background: rgba(0, 0, 0, 0.05);
     padding: 10px;
     transition: var(--transition);
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-rows: repeat(9, minmax(44px, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(300px, auto);
     gap: 4px;
-    min-height: auto;
-}
-
-.anagrams-list.single-column {
-    grid-template-columns: 1fr;
-}
-
-.anagrams-list.multi-column {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 }
 
 html[data-theme="dark"] .anagrams-list {
