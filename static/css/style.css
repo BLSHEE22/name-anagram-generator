@@ -54,6 +54,38 @@ body {
     transition: var(--transition);
 }
 
+/* Light theme scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Dark theme scrollbar */
+html[data-theme="dark"]::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 5px;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
+
 body::before {
     content: '';
     position: fixed;
@@ -912,6 +944,24 @@ html[data-theme="dark"] .voting-pagination-controls {
     overflow-y: auto;
     margin-bottom: 20px;
     padding-right: 8px;
+    column-count: 2;
+    column-gap: 15px;
+    column-rule: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Single column layout for 5 or fewer items */
+.voting-list.single-column {
+    column-count: 1;
+    column-gap: 0;
+    column-rule: none;
+}
+
+html[data-theme="dark"] .voting-list {
+    column-rule: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .voting-list.single-column {
+    column-rule: none;
 }
 
 .voting-item {
@@ -925,6 +975,7 @@ html[data-theme="dark"] .voting-pagination-controls {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    break-inside: avoid;
 }
 
 html[data-theme="dark"] .voting-item {
@@ -1057,7 +1108,7 @@ html[data-theme="dark"] .voting-item-checkbox {
     min-width: 36px;
     min-height: 36px;
     padding: 0;
-    background: var(--primary-color);
+    background: #9ca3af;
     color: white;
     border-radius: 6px;
     font-weight: 600;
@@ -1071,28 +1122,70 @@ html[data-theme="dark"] .voting-item-checkbox {
     margin-left: auto;
 }
 
-.ranking-number.rank-green {
-    background: var(--primary-color);
+/* Gold for rank 1 */
+.ranking-number.rank-1 {
+    background: #fbbf24;
+    color: #333;
+}
+
+html[data-theme="dark"] .ranking-number.rank-1 {
+    background: #fbbf24;
+    color: #333;
+}
+
+/* Silver for rank 2 */
+.ranking-number.rank-2 {
+    background: #d1d5db;
+    color: #333;
+}
+
+html[data-theme="dark"] .ranking-number.rank-2 {
+    background: #d1d5db;
+    color: #333;
+}
+
+/* Bronze for rank 3 */
+.ranking-number.rank-3 {
+    background: #d97706;
     color: white;
 }
 
-html[data-theme="dark"] .ranking-number.rank-green {
-    background: var(--primary-color);
+html[data-theme="dark"] .ranking-number.rank-3 {
+    background: #d97706;
     color: white;
 }
 
-.ranking-number.rank-red {
-    background: var(--secondary-color);
+/* Neutral for ranks 4+ */
+.ranking-number.rank-neutral {
+    background: #9ca3af;
     color: white;
 }
 
-html[data-theme="dark"] .ranking-number.rank-red {
-    background: var(--secondary-color);
+html[data-theme="dark"] .ranking-number.rank-neutral {
+    background: #9ca3af;
     color: white;
 }
 
 .ranked-result-list {
     text-align: left;
+    column-count: 2;
+    column-gap: 15px;
+    column-rule: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Single column layout for 5 or fewer items */
+.ranked-result-list.single-column {
+    column-count: 1;
+    column-gap: 0;
+    column-rule: none;
+}
+
+html[data-theme="dark"] .ranked-result-list {
+    column-rule: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .ranked-result-list.single-column {
+    column-rule: none;
 }
 
 .ranked-result-item {
@@ -1105,6 +1198,7 @@ html[data-theme="dark"] .ranking-number.rank-red {
     margin-bottom: 6px;
     animation: slideIn 0.3s ease-out;
     transition: var(--transition);
+    break-inside: avoid;
 }
 
 .ranked-result-item .voting-item-score {
@@ -1118,22 +1212,6 @@ html[data-theme="dark"] .ranking-number.rank-red {
 html[data-theme="dark"] .ranked-result-item {
     background: var(--card-bg);
     color: #ffffff;
-}
-
-/* Dark theme: Alternate green (odd) and red (even) for ranking numbers */
-html[data-theme="dark"] .ranked-result-item:nth-child(odd) .ranking-number {
-    background: var(--primary-color);
-    color: #ffffff;
-}
-
-html[data-theme="dark"] .ranked-result-item:nth-child(even) .ranking-number {
-    background: var(--secondary-color);
-    color: #ffffff;
-}
-
-/* Dark theme: Alternate green and red borders */
-html[data-theme="dark"] .ranked-result-item:nth-child(odd) {
-    border-left-color: var(--primary-color);
 }
 
 html[data-theme="dark"] .ranked-result-item:nth-child(even) {

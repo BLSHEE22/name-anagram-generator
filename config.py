@@ -12,11 +12,11 @@ DB_PATH = "data/raw/anagrams.csv"
 
 
 # max number of words placed onto the stack in each pass 
-BEAM_SIZE = 6
+BEAM_SIZE = 12
 
 
 # duration (s) at which to stop searching and return results
-SEARCH_TIME_LIMIT = 20
+SEARCH_TIME_LIMIT = 60
 
 
 # number of found anagrams at which to stop searching in current group

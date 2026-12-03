@@ -805,11 +805,15 @@ class AnagramApp {
             const rankDisplay = document.createElement('span');
             rankDisplay.className = 'ranking-number';
             rankDisplay.textContent = index + 1;
-            // Alternate colors: odd indices (1, 3, 5...) are green, even indices (0, 2, 4...) are red
-            if (index % 2 === 0) {
-                rankDisplay.classList.add('rank-green');
+            // Apply medal colors: gold (1), silver (2), bronze (3), neutral (4+)
+            if (index === 0) {
+                rankDisplay.classList.add('rank-1');
+            } else if (index === 1) {
+                rankDisplay.classList.add('rank-2');
+            } else if (index === 2) {
+                rankDisplay.classList.add('rank-3');
             } else {
-                rankDisplay.classList.add('rank-red');
+                rankDisplay.classList.add('rank-neutral');
             }
 
             const votingItemText = document.createElement('div');
@@ -832,6 +836,13 @@ class AnagramApp {
 
             this.votingList.appendChild(votingItem);
         });
+        
+        // Use single column for 5 or fewer items, multi-column for more
+        if (this.rankedAnagrams.length <= 5) {
+            this.votingList.classList.add('single-column');
+        } else {
+            this.votingList.classList.remove('single-column');
+        }
         
         // Hide voting pagination controls since we're showing all items
         this.votingPaginationControls.style.display = 'none';
@@ -880,12 +891,16 @@ class AnagramApp {
             const rankNumber = item.querySelector('.ranking-number');
             rankNumber.textContent = index + 1;
             
-            // Update color classes
-            rankNumber.classList.remove('rank-green', 'rank-red');
-            if (index % 2 === 0) {
-                rankNumber.classList.add('rank-green');
+            // Update color classes with medal system: gold (1), silver (2), bronze (3), neutral (4+)
+            rankNumber.classList.remove('rank-1', 'rank-2', 'rank-3', 'rank-neutral', 'rank-green', 'rank-red');
+            if (index === 0) {
+                rankNumber.classList.add('rank-1');
+            } else if (index === 1) {
+                rankNumber.classList.add('rank-2');
+            } else if (index === 2) {
+                rankNumber.classList.add('rank-3');
             } else {
-                rankNumber.classList.add('rank-red');
+                rankNumber.classList.add('rank-neutral');
             }
         });
     }
@@ -909,11 +924,15 @@ class AnagramApp {
             const rankNumber = document.createElement('span');
             rankNumber.className = 'ranking-number';
             rankNumber.textContent = index + 1;
-            // Alternate colors: 1st is green (even index), 2nd is red (odd index), etc.
-            if (index % 2 === 0) {
-                rankNumber.classList.add('rank-green');
+            // Apply medal colors: gold (1), silver (2), bronze (3), neutral (4+)
+            if (index === 0) {
+                rankNumber.classList.add('rank-1');
+            } else if (index === 1) {
+                rankNumber.classList.add('rank-2');
+            } else if (index === 2) {
+                rankNumber.classList.add('rank-3');
             } else {
-                rankNumber.classList.add('rank-red');
+                rankNumber.classList.add('rank-neutral');
             }
 
             const anagramName = document.createElement('div');
@@ -930,6 +949,13 @@ class AnagramApp {
 
             this.rankedResultList.appendChild(resultItem);
         });
+
+        // Use single column for 5 or fewer items, multi-column for more
+        if (orderedItems.length <= 5) {
+            this.rankedResultList.classList.add('single-column');
+        } else {
+            this.rankedResultList.classList.remove('single-column');
+        }
 
         this.showScreen(this.resultScreen);
     }
