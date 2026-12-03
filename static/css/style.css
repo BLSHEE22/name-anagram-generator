@@ -1234,10 +1234,6 @@ html[data-theme="dark"] .ranked-result-item {
     color: #ffffff;
 }
 
-html[data-theme="dark"] .ranked-result-item:nth-child(even) {
-    border-left-color: var(--secondary-color);
-}
-
 /* Result Container */
 .result-container {
     text-align: center;
