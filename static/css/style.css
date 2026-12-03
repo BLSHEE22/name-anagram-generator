@@ -1133,6 +1133,11 @@ html[data-theme="dark"] .ranking-number.rank-1 {
     color: #333;
 }
 
+/* Gold border for rank 1 items */
+.ranked-result-item:has(.ranking-number.rank-1) {
+    border-left-color: #fbbf24;
+}
+
 /* Silver for rank 2 */
 .ranking-number.rank-2 {
     background: #d1d5db;
@@ -1142,6 +1147,11 @@ html[data-theme="dark"] .ranking-number.rank-1 {
 html[data-theme="dark"] .ranking-number.rank-2 {
     background: #d1d5db;
     color: #333;
+}
+
+/* Silver border for rank 2 items */
+.ranked-result-item:has(.ranking-number.rank-2) {
+    border-left-color: #d1d5db;
 }
 
 /* Bronze for rank 3 */
@@ -1155,6 +1165,11 @@ html[data-theme="dark"] .ranking-number.rank-3 {
     color: white;
 }
 
+/* Bronze border for rank 3 items */
+.ranked-result-item:has(.ranking-number.rank-3) {
+    border-left-color: #d97706;
+}
+
 /* Neutral for ranks 4+ */
 .ranking-number.rank-neutral {
     background: #9ca3af;
@@ -1164,6 +1179,11 @@ html[data-theme="dark"] .ranking-number.rank-3 {
 html[data-theme="dark"] .ranking-number.rank-neutral {
     background: #9ca3af;
     color: white;
+}
+
+/* Gray border for rank 4+ items */
+.ranked-result-item:has(.ranking-number.rank-neutral) {
+    border-left-color: #9ca3af;
 }
 
 .ranked-result-list {
@@ -1193,7 +1213,7 @@ html[data-theme="dark"] .ranked-result-list.single-column {
     align-items: center;
     padding: 8px 12px;
     background: rgba(0, 0, 0, 0.05);
-    border-left: 4px solid var(--secondary-color);
+    border-left: 4px solid;
     border-radius: 8px;
     margin-bottom: 6px;
     animation: slideIn 0.3s ease-out;
