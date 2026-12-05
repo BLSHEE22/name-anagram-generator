@@ -191,6 +191,11 @@ body::before {
     margin-bottom: 20px;
 }
 
+.input-group.stacked-buttons {
+    flex-direction: column;
+    margin-top: 28px;
+}
+
 .name-input {
     flex: 1;
     padding: 15px 20px;
@@ -681,6 +686,29 @@ html[data-theme="dark"] .card {
 
 html[data-theme="dark"] .anagrams-list {
     background: rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .anagrams-list::-webkit-scrollbar {
+    height: 6px;
+}
+
+html[data-theme="dark"] .anagrams-list {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .anagrams-list::-webkit-scrollbar-track,
+html[data-theme="dark"] .anagrams-list::-webkit-scrollbar-corner {
+    background: #1a1a2e;
+    border-radius: 3px;
+}
+
+html[data-theme="dark"] .anagrams-list::-webkit-scrollbar-thumb {
+    background: #4a5568;
+    border-radius: 3px;
+}
+
+html[data-theme="dark"] .anagrams-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
 }
 
 .anagram-item {

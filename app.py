@@ -376,7 +376,15 @@ def rank_anagrams():
                     "score": 0
                 })
         
-        # Sort by existing score
+        # Score with the model if any anagrams are unscored (e.g. search stopped early)
+        if any(not a["score"] for a in ranked_anagrams):
+            texts = list(dict.fromkeys(a["anagram"] for a in ranked_anagrams if a["anagram"]))
+            scored = finalize_scores(name, texts, model, tokenizer)
+            ranked_anagrams = [
+                {"anagram": p, "score": round(s, 2)} for p, s in scored
+            ]
+
+        # Sort by score
         ranked = sorted(ranked_anagrams, key=lambda x: x.get("score", 0), reverse=True)[
             : min(100, len(ranked_anagrams))
         ]
